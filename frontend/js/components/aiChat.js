@@ -13,7 +13,7 @@ export async function generateAiPlan() {
     outputContent.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Apex AI is generating your custom plan...`;
 
     try {
-        const response = await fetch('http://localhost:5000/api/ai/generate', {
+        const response = await fetch('https://apex-fitness-6g0g.onrender.com/api/ai/generate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ goal, diet, days })

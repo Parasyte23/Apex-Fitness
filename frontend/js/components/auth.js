@@ -38,7 +38,7 @@ export async function handleMemberLogin() {
 
   try {
     // 2. Send the POST request to your Node.js backend
-    const response = await fetch('http://localhost:5000/api/auth/login', {
+    const response = await fetch('https://apex-fitness-6g0g.onrender.com/api/auth/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -101,7 +101,7 @@ export async function checkPersistedSession() {
 
     try {
         // 1. Ask the backend for fresh data using the token
-        const response = await fetch('http://localhost:5000/api/auth/me', {
+        const response = await fetch('https://apex-fitness-6g0g.onrender.com/api/auth/me', {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -165,7 +165,7 @@ export async function handleAdminLogin() {
   }
 
   try {
-    const response = await fetch('http://localhost:5000/api/auth/admin/login' , {
+    const response = await fetch('https://apex-fitness-6g0g.onrender.com/api/auth/admin/login' , {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: emailInput, password: passInput })
@@ -247,7 +247,7 @@ export async function handleRegistration() {
 
     try {
         // STEP A: Ask Backend for a Razorpay Order ID based on the plan price
-        // const orderRes = await fetch('http://localhost:5000/api/payment/create-order', {
+        // const orderRes = await fetch('https://apex-fitness-6g0g.onrender.com/api/payment/create-order', {
         //     method: 'POST',
         //     headers: { 'Content-Type': 'application/json' },
         //     body: JSON.stringify({ planTier: planTier })
@@ -287,7 +287,7 @@ export async function handleRegistration() {
         //         };
 
         //         // Now we finally save them to the database
-        //         const registerRes = await fetch('http://localhost:5000/api/auth/register', {
+        //         const registerRes = await fetch('https://apex-fitness-6g0g.onrender.com/api/auth/register', {
         //             method: 'POST',
         //             headers: { 'Content-Type': 'application/json' },
         //             body: JSON.stringify(newMemberData)
@@ -329,7 +329,7 @@ export async function handleRegistration() {
           };
 
           // Send directly to backend
-          const registerRes = await fetch('http://localhost:5000/api/auth/register', {
+          const registerRes = await fetch('https://apex-fitness-6g0g.onrender.com/api/auth/register', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(newMemberData)

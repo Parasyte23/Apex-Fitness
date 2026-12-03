@@ -24,10 +24,10 @@ export async function renderAdminMembersTable(filterText = '') {
 
   try {
     // 1. Attach headers to the fetch requests
-    const response = await fetch('http://localhost:5000/api/auth/members', { headers: authHeaders });
+    const response = await fetch('https://apex-fitness-6g0g.onrender.com/api/auth/members', { headers: authHeaders });
     let members = await response.json();
     
-    const financeResponse = await fetch('http://localhost:5000/api/auth/analytics/revenue', { headers: authHeaders });
+    const financeResponse = await fetch('https://apex-fitness-6g0g.onrender.com/api/auth/analytics/revenue', { headers: authHeaders });
     const finances = await financeResponse.json();
 
     document.getElementById('admin-rev-mrr').innerText = `₹${finances.activeMRR.toLocaleString('en-IN')}`;
@@ -216,7 +216,7 @@ export async function deleteMemberAccount(memberId) {
   try {
     const token = localStorage.getItem('apex_token');
     // 2. Send the DELETE request to our new Express route
-    const response = await fetch(`http://localhost:5000/api/auth/members/${memberId}` , {
+    const response = await fetch(`https://apex-fitness-6g0g.onrender.com/api/auth/members/${memberId}` , {
       method : "DELETE",
       headers : { 'Authorization' : `Bearer ${token}` }
     });
@@ -249,7 +249,7 @@ export async function adminManualRecharge(memberId , daysToAdd) {
   try {
     const token = localStorage.getItem('apex_token');
     // 2. Send the PUT request with the number of days to add
-    const response = await fetch(`http://localhost:5000/api/auth/members/${memberId}/recharge` , {
+    const response = await fetch(`https://apex-fitness-6g0g.onrender.com/api/auth/members/${memberId}/recharge` , {
       method : 'PUT',
       headers : {
         'Content-Type' : 'application/json',
