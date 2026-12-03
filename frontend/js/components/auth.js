@@ -10,6 +10,18 @@ export let authSession = {
   user: null
 };
 
+const DUMMY_MEMBER = {
+  id: 'APEX-DEMO',
+  memberId: 'APEX-DEMO',
+  name: 'Guest Member (Demo)',
+  plan: 'Pro Fitness (₹2,499/mo)',
+  daysRemaining: 30,
+  status: 'PAID',
+  amountDue: 0,
+  dueDate: 'Demo Pass',
+  barcodeOverride: false
+};
+
 // NEW: Global variable to remember which plan the user clicked on the pricing page
 export let chosenPlan = "Basic Pass"; 
 
@@ -96,8 +108,11 @@ export async function handleMemberLogin() {
 export async function checkPersistedSession() {
     const savedToken = localStorage.getItem('apex_token');
 
-    // If no token exists, they are logged out. Stop here.
-    if (!savedToken) return;
+    // If no token exists, render the dummy demo barcode card instead of leaving it blank
+    if (!savedToken) {
+        renderIdCardState(DUMMY_MEMBER);
+        return;
+    }
 
     try {
         // 1. Ask the backend for fresh data using the token

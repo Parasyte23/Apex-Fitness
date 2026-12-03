@@ -16,16 +16,19 @@ export function renderIdCardState(member) {
   const statusBadge = document.getElementById('card-display-status-badge');
   const dataStream = document.getElementById('barcode-data-stream');
 
-  // Prefer the new sequential memberId (e.g., Apex-01), fallback to MongoDB _id
-  const barcodeValue = member.memberId || member.id || 'Apex-00';
+  // Safe fallbacks to prevent "undefined" on the card
+  const barcodeValue = member.memberId || member.id || 'APEX-DEMO';
+  const displayName = member.name || 'Guest Member';
+  const displayPlan = member.plan || member.planTier || 'Basic Pass';
+  const daysLeft = member.daysRemaining ?? 0;
+  const dueText = member.dueDate || `${daysLeft} Days`;
 
-  document.getElementById('card-display-name').innerText = member.name;
+  document.getElementById('card-display-name').innerText = displayName;
   document.getElementById('card-display-id').innerText = barcodeValue;
-  document.getElementById('card-display-tier').innerText = member.plan;
-  document.getElementById('card-display-exp').innerText = `Tenure: ${member.daysRemaining} Days Active (${member.dueDate})`;
+  document.getElementById('card-display-tier').innerText = displayPlan;
+  document.getElementById('card-display-exp').innerText = `Tenure: ${daysLeft} Days Active (${dueText})`;
   document.getElementById('barcode-number-text').innerText = `*${barcodeValue}*`;
 
-  // Render the scannable Code128 barcode
   if (window.JsBarcode && document.getElementById('member-barcode')) {
     JsBarcode('#member-barcode', barcodeValue, {
       format: 'CODE128',
@@ -33,12 +36,11 @@ export function renderIdCardState(member) {
       background: '#FFFFFF',
       width: 2,
       height: 50,
-      displayValue: false, // We already show the ID in #barcode-number-text
+      displayValue: false,
       margin: 0
     });
   }
-
-  // ... keep the rest of renderIdCardState(member) as is ...
+  // ... rest of renderIdCardState()
 
   const isPaid = (member.status === 'PAID' || member.amountDue === 0);
   const hasRecharge = member.daysRemaining > 0;
