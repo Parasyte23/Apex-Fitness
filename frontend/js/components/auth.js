@@ -64,8 +64,8 @@ export async function handleMemberLogin() {
         if(response.ok) {
           // Map the backend data to match what our frontend UI expects
           const loggedInMember = {
-              memberId: data.member.memberId, // <-- Add this
               id: data.member.id,
+              memberId: data.member.memberId, // <-- Make sure this line is here
               name: data.member.name,
               email: data.member.email,
               plan: data.member.planTier,

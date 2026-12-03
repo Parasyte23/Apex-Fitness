@@ -102,7 +102,8 @@ exports.loginMember = async (req , res) => {
             token : token ,
             message : "Login Successful !",
             member : {
-                id : member._id , 
+                id : member._id ,
+                memberId : member.memberId , // <-- Make sure this line is here
                 name : member.name ,
                 email : member.email ,
                 planTier : member.planTier ,
