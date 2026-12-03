@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APEX FITNESS – Premier Fitness Studio & Performance Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        /* ==========================================================================
+           1. RESET & SYSTEM VARIABLES (SCREENSHOT MATCHED TOKENS)
+           ========================================================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #0B0F17;
+            --bg-secondary: #131A26;
+            --bg-card: rgba(18, 24, 38, 0.85);
+            --bg-card-hover: rgba(28, 38, 58, 0.9);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-primary: #FFFFFF;
+            --text-secondary: #94A3B8;
+            --accent-orange: #FF5E14;
+            --accent-orange-hover: #E04D0B;
+            --accent-orange-glow: rgba(255, 94, 20, 0.35);
+            --accent-cyan: #00F0FF;
+            --accent-cyan-hover: #33F3FF;
+            --accent-cyan-glow: rgba(0, 240, 255, 0.35);
+            --gold: #FFD700;
+            --success: #10B981;
+            --danger: #EF4444;
+            --shadow: 0 10px 35px rgba(0, 0, 0, 0.7);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button { cursor: pointer; font-family: inherit; border: none; outline: none; background: none; color: inherit; }
+        img { max-width: 100%; display: block; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-orange); border-radius: 10px; }
+
+        /* ==========================================================================
+           2. HEADER & NAVIGATION BAR
+           ========================================================================== */
+        header {
+            position: sticky; top: 0; z-index: 1000;
+            background: var(--bg-secondary);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 24px;
+        }
+        .nav-inner {
+            display: flex; align-items: center; justify-content: space-between;
+            height: 76px; max-width: 1280px; margin: 0 auto;
+        }
+        .logo-box { display: flex; align-items: center; gap: 10px; }
+        .logo-badge {
+            background: var(--accent-orange); width: 38px; height: 38px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.15rem; color: #FFF; box-shadow: 0 0 15px var(--accent-orange-glow);
+        }
+        .logo-text { font-family: 'Montserrat', sans-serif; font-size: 1.4rem; font-weight: 900; }
+        .logo-text span { color: var(--accent-orange); }
+
+        /* Desktop: Sit side-by-side */
+        .nav-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-links { display: flex; align-items: center; justify-content: space-between; list-style: none;
+        }
+        .nav-links li a {
+            font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 8px;
+            transition: var(--transition); color: var(--text-secondary); /*white-space: nowrap;*/
+            display: flex; align-items: right; gap: 6px;
+        }
+        .nav-links li a:hover, .nav-links li a.active { color: #FFF; background: rgba(255,255,255,0.08); }
+
+        .mobile-menu-btn {
+            display: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--accent-orange);
+        }
+
+        @media (max-width: 1200px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .nav-content {
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                top: 76px;
+                left: auto; /* Removed left: 0 */
+                right: 0;   /* Pin to the right side */
+                width: 40%; /* Set width to 40% */
+                min-width: 240px; /* Safety fallback so it doesn't get too thin on small phones */
+                height: calc(100vh - 76px); /* Make it span all the way down */
+                background-color: var(--bg-primary);
+                padding: 10px 24px 24px 24px;
+                box-shadow: -10px 10px 20px rgba(0, 0, 0, 0.5); /* Shadow shifted to the left */
+                border-left: 1px solid var(--border-color); /* Add divider line */
+                border-bottom: 1px solid var(--border-color);
+
+                transform: translateX(100%);
+                opacity: 0;
+                visibility: hidden;
+                box-shadow: none;
+                transition: all 0.4s cubic-bezier(0.25 , 0.8, 0.25 , 1);
+            }
+
+            .nav-content.active {
+                transform: translateX(0);
+                opacity: 1;
+                visibility: visible;
+                box-shadow: -10px 10px 20px rgba(0, 0, 0, 0.5);
+            }
+
+            /* Stack links vertically */
+            .nav-content .nav-links {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .nav-content .nav-links a {
+                padding: 8px 20px;
+                width: 100%;
+                margin-top: 15px;
+            }
+
+            /* Stack buttons at the bottom of the menu */
+            .nav-content .nav-actions {
+                flex-direction: column;
+                width: 100%;
+                margin-top: 16px;
+                gap: 12px;
+            }
+
+            .nav-content .nav-actions button {
+                width: 100%;
+                justify-content: center;
+                padding: 12px;
+                font-size: 14px;
+            }
+        }
+
+        .nav-actions { display: flex; align-items: center; gap: 10px; }
+        .btn-action-glass {
+            background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 30px; padding: 8px 16px; font-size: 13px; font-weight: 600; color: #FFF;
+            transition: var(--transition); display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-action-glass:hover { border-color: var(--accent-orange); color: var(--accent-orange); }
+        .btn-action-orange {
+            background: var(--accent-orange); color: #FFF; font-weight: 700; font-size: 13px;
+            padding: 8px 18px; border-radius: 30px; transition: var(--transition);
+            display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 15px var(--accent-orange-glow);
+        }
+        .btn-action-orange:hover { background: var(--accent-orange-hover); }
+
+        /* ==========================================================================
+           3. HERO SECTION (SCREENSHOT 1)
+           ========================================================================== */
+        .hero {
+            padding: 80px 0 70px; position: relative;
+            background-image: radial-gradient(circle at 70% 30%, rgba(11, 15, 23, 0.4) 0%, rgba(11, 15, 23, 0.95) 100%), linear-gradient(180deg, rgba(11, 15, 23, 0.75) 0%, rgba(11, 15, 23, 0.95) 100%), url('assets/hero_banner.jpg');
+            background-size: cover; background-position: center; border-bottom: 1px solid var(--border-color);
+        }
+        .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 50px; align-items: center; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; border-radius: 20px;
+            background: rgba(255, 94, 20, 0.15); border: 1px solid var(--accent-orange); color: var(--accent-orange);
+            font-size: 0.85rem; font-weight: 700; margin-bottom: 22px;
+        }
+        .hero-content h1 { font-family: 'Montserrat', sans-serif; font-size: 52px; font-weight: 900; line-height: 1.1; margin-bottom: 16px; }
+        .hero-content h1 .highlight-orange { color: var(--accent-orange); display: block; margin-top: 4px; }
+        .hero-content p { font-size: 16px; color: var(--text-secondary); max-width: 580px; margin-bottom: 32px; line-height: 1.7; }
+
+        .hero-btns { display: flex; flex-wrap: wrap; gap: 14px; }
+        .btn-primary-orange {
+            background: var(--accent-orange); color: #FFF; font-weight: 700; padding: 14px 28px;
+            border-radius: 30px; font-size: 14px; transition: var(--transition);
+            display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 20px var(--accent-orange-glow);
+        }
+        .btn-primary-orange:hover { background: var(--accent-orange-hover); transform: translateY(-2px); }
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 255, 255, 0.2); color: #FFF;
+            font-weight: 600; padding: 14px 28px; border-radius: 30px; font-size: 14px; transition: var(--transition);
+            display: inline-flex; align-items: center; gap: 8px; backdrop-filter: blur(10px);
+        }
+        .btn-glass:hover { background: rgba(255, 255, 255, 0.15); border-color: #FFF; }
+        .btn-cyan {
+            background: var(--accent-cyan); color: #0B0F17; font-weight: 800; padding: 14px 28px;
+            border-radius: 30px; font-size: 14px; transition: var(--transition);
+            display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 20px var(--accent-cyan-glow);
+        }
+        .btn-cyan:hover { background: var(--accent-cyan-hover); transform: translateY(-2px); }
+
+        .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius);
+            padding: 24px; text-align: center; backdrop-filter: blur(12px); transition: var(--transition);
+        }
+        .stat-card:hover { border-color: var(--accent-orange); transform: translateY(-4px); }
+        .stat-card .num { font-family: 'Montserrat', sans-serif; font-size: 34px; font-weight: 900; }
+        .stat-card .label { font-size: 13px; color: var(--text-secondary); margin-top: 4px; font-weight: 600; }
+
+        /* ==========================================================================
+           4. SECTIONS COMMON
+           ========================================================================== */
+        section { padding: 70px 0; border-bottom: 1px solid var(--border-color); }
+        .section-header { text-align: center; max-width: 750px; margin: 0 auto 40px; }
+        .section-tag-orange {
+            display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; border-radius: 20px;
+            background: rgba(255, 94, 20, 0.12); border: 1px solid var(--accent-orange); color: var(--accent-orange);
+            font-size: 0.8rem; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 16px; text-transform: uppercase;
+        }
+        .section-tag-cyan {
+            display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; border-radius: 20px;
+            background: rgba(0, 240, 255, 0.12); border: 1px solid var(--accent-cyan); color: var(--accent-cyan);
+            font-size: 0.8rem; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 16px; text-transform: uppercase;
+        }
+        .section-title { font-family: 'Montserrat', sans-serif; font-size: 36px; font-weight: 900; margin-bottom: 12px; }
+        .section-title .orange { color: var(--accent-orange); }
+        .section-title .cyan { color: var(--accent-cyan); }
+        .section-sub { color: var(--text-secondary); font-size: 15px; line-height: 1.7; }
+
+        /* BARCODE RECHARGE (SCREENSHOT 2) */
+        .recharge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+        .recharge-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius);
+            padding: 32px 26px; 
+            text-align: center; 
+            transition: all 0.5s ease; 
+            position: relative;
+        }
+
+        .recharge-card:hover {
+            transform: translateY(-20px);
+        }
+
+        .recharge-card.best { border-color: var(--accent-orange); box-shadow: 0 0 25px rgba(255, 94, 20, 0.2); }
+        .recharge-card .card-badge {
+            position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent-orange);
+            color: #FFF; font-size: 10px; font-weight: 800; padding: 4px 16px; border-radius: 20px;
+        }
+        .recharge-card .card-badge-outline {
+            position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: rgba(255, 94, 20, 0.2);
+            border: 1px solid var(--accent-orange); color: var(--accent-orange); font-size: 10px; font-weight: 800; padding: 4px 16px; border-radius: 20px;
+        }
+        .recharge-card .plan-name { font-size: 20px; font-weight: 800; margin-top: 6px; }
+        .recharge-card .price { font-family: 'Montserrat', sans-serif; font-size: 40px; font-weight: 900; color: var(--accent-orange); margin: 10px 0 4px; }
+
+        /* OLLAMA AI ENGINE (SCREENSHOT 3) */
+        .ai-panel-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 32px; }
+        .ai-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
+        .ai-title-group { display: flex; align-items: center; gap: 16px; }
+        .ai-bot-avatar { width: 50px; height: 50px; border-radius: 12px; background: rgba(0, 240, 255, 0.15); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 20px; background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3); color: var(--accent-cyan); font-size: 0.8rem; font-weight: 700; }
+        .status-pill .yellow-dot { width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; }
+        .ai-form-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 24px; }
+        .form-control { width: 100%; padding: 12px 16px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 14px; }
+
+        #aiResultBox {
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        /* TRANSPARENT PRICING (SCREENSHOT 4) */
+        .membership-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+        .member-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 32px 26px; position: relative; transition: all 0.5s ease; display: flex; align-items: center; justify-content: center; gap: 20px; flex-direction: column; }
+
+        .member-card:hover {
+            transform: translateY(-20px);
+        }
+
+        .member-card.popular { border-color: var(--accent-orange); box-shadow: 0 0 25px rgba(255, 94, 20, 0.25); }
+        .member-card .popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent-orange); color: #FFF; font-size: 10px; font-weight: 800; padding: 4px 16px; border-radius: 20px; }
+        .member-card .m-price { font-family: 'Montserrat', sans-serif; font-size: 38px; font-weight: 900; margin: 10px 0 4px; }
+        .member-card .setup-badge { display: inline-block; padding: 6px 12px; border-radius: 6px; background: rgba(255, 94, 20, 0.12); border: 1px solid var(--accent-orange); color: var(--accent-orange); font-size: 12px; font-weight: 700; margin-bottom: 20px; }
+
+        .member-card .m-desc {
+            text-align: center;
+        }
+        .member-card .m-name {
+            font-weight: 1000;
+        }
+
+        /* BILLING POLICIES & LIVE PORTAL TOOL (SCREENSHOT 5) */
+        .billing-policies-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .policy-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 24px; text-align: center; }
+        .policy-card .policy-icon-box { width: 48px; height: 48px; border-radius: 12px; background: rgba(0, 240, 255, 0.12); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin: 0 auto 16px; }
+        .live-portal-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 32px; text-align: center; max-width: 850px; margin: 0 auto; }
+        .demo-chip-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 24px; }
+        .demo-chip { background: var(--bg-primary); border: 1px solid var(--border-color); padding: 6px 14px; border-radius: 20px; font-size: 12px; color: var(--text-secondary); font-family: monospace; cursor: pointer; }
+        .demo-chip:hover { border-color: var(--accent-orange); color: #FFF; }
+
+        /* 3D FLIPPABLE DIGITAL RFID CARD */
+        .id-card-wrapper { display: flex; justify-content: center; perspective: 1200px; margin: 30px 0; }
+        .flip-card-inner { width: 100%; max-width: 480px; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; position: relative; }
+        .flip-card-inner.flipped { transform: rotateY(180deg); }
+        .id-card-face { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 28px; backface-visibility: hidden; }
+        .id-card-back { transform: rotateY(180deg); position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        /* FLOATING AI BOT ICON */
+        .floating-ai-btn {
+            position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+            width: 58px; height: 58px; border-radius: 50%; background: var(--accent-cyan);
+            color: #0B0F17; display: flex; align-items: center; justify-content: center;
+            font-size: 1.7rem; box-shadow: 0 4px 25px var(--accent-cyan-glow); cursor: pointer;
+        }
+        .floating-ai-btn .online-dot { position: absolute; top: 2px; right: 2px; width: 13px; height: 13px; border-radius: 50%; background: #10B981; border: 2px solid #0B0F17; }
+
+        /* MODALS CONTAINER */
+        .modal-overlay { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); justify-content: center; align-items: center; padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 32px; max-width: 540px; width: 100%; position: relative; max-height: 90vh; overflow-y: auto; }
+        .modal-close { position: absolute; top: 16px; right: 20px; font-size: 24px; color: var(--text-muted); cursor: pointer; }
+        .modal-close:hover { color: #FFF; }
+
+        /* CSS Changes - Restored for Admin Panel */
+        .table-responsive-container {
+            overflow-x: auto;
+            width: 100%;
+            background: var(--bg-card); 
+            border-radius: var(--radius); 
+            border: 1px solid var(--border-color);
+        }
+
+        .admin-table {
+            width : 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+            text-align: left;
+        }
+
+        .admin-table th {
+            padding: 16px; 
+            border-bottom: 1px solid var(--border-color); 
+            color: var(--text-secondary); 
+            font-weight: 600;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .admin-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* LIGHT MODE OVERRIDES */
+        body.light-mode {
+            --bg-primary: #F1F5F9;
+            --bg-secondary: #FFFFFF; 
+            --bg-card: rgba(255, 255, 255, 0.9);;
+            --border-color: rgba(0, 0, 0, 0.1); 
+            --text-primary: #0F172A; 
+            --text-secondary: #475569;
+
+            /* Darken cyan for readability on light backgrounds */
+            --accent-cyan: #0284c7; 
+            --accent-cyan-hover: #0369a1;
+            --accent-cyan-glow: rgba(2, 132, 199, 0.15);
+        }
+
+        body.light-mode .hero {
+            background-image: radial-gradient(circle at 70% 30%, rgba(241, 245, 249, 0.539) 0%, rgba(241, 245, 249, 0.609) 100%), 
+            linear-gradient(180deg, rgba(241, 245, 249, 0.469) 0%, rgba(241, 245, 249, 0.568) 100%), 
+            url('assets/hero_banner.jpg');
+        }
+
+        body.light-mode .btn-glass {
+            background: rgba(0, 0, 0, 0.22); border: 2px solid rgba(0, 0, 0, 0.42); color: #000000;
+            font-weight: 600; padding: 14px 28px; border-radius: 30px; font-size: 14px; transition: var(--transition);
+            display: inline-flex; align-items: center; gap: 8px; backdrop-filter: blur(10px);
+        }
+
+        body.light-mode .btn-glass:hover {
+            background: rgba(0, 0, 0, 0.42); border-color: #000;
+        }
+        
+        body.light-mode .btn-action-glass {
+            background: rgba(0, 0, 0, 0.12); border: 1px solid rgba(0, 0, 0, 0.22);
+            border-radius: 30px; padding: 8px 16px; font-size: 13px; font-weight: 600; color: #000;
+            transition: var(--transition); display: inline-flex; align-items: center; gap: 6px;
+        }
+
+        body.light-mode .btn-action-glass:hover {
+            border-color: var(--accent-orange); color: var(--accent-orange);
+        }
+
+        body.light-mode .nav-links li a {
+            color: var(--text-secondary);
+        }
+
+        body.light-mode .nav-links li a:hover, body.light-mode .nav-links li a.active {
+            color: #000; background: rgba(0,0,0,0.08);
+        }
+        
+        @media (max-width: 900px) {
+            /* Hide specific individual list items on mobile to save space, rather than the whole menu */
+            li.nav-item-desktop-only {
+                display: none;
+            }
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .footer-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 40px;
+            }
+
+            .footer-grid .logo-box {
+                justify-content: center;
+            }
+
+            .footer-grid p {
+                padding-right: 0 !important;
+            }
+        }
+
+        /* Responsive Code Added By Parasyte */
+        /* RESPONSIVE BREAKPOINTS*/
+           
+        /* TABLETS (Max 1024px) */
+        @media (max-width: 1024px) {
+            /* 3-column & 4-column grids become 2-column on tablets */
+            .recharge-grid , .membership-grid , .billing-policies-grid {
+                grid-template-columns: repeat(2 , 1fr); /* Same As Writing 1fr 1fr*/
+            }
+
+            /* AI Form stays on 1 line if possible, or wraps */
+            .ai-form-row {
+                grid-template-columns: repeat(2 , 1fr);
+            }
+
+            .hero-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-content p {
+                max-width: 100%;
+            }
+
+            .hero-badge , .hero-btns {
+                justify-content: center;
+            }
+
+        }
+
+        @media (max-width : 768px) {
+            /* Everything collapses to 1 column */
+            .recharge-grid , .billing-policies-grid , .ai-form-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .membership-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* Typography Scaling for Mobile */
+            .hero-content h1 {
+                font-size: 38px;
+                line-height: 1.2;
+            }
+
+            /* .section-title {
+                font-size: 28px;
+            } */
+
+            /* .price , .member-card , .m-price {
+                font-size: 32px;
+            } */
+
+            /* Fix AI Panel Header crowding */
+            .ai-panel-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .ai-panel-header button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* Keep Hero Stats 2x2 on mobile so they don't get absurdly long */
+            .hero-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            /* Everything collapses to 1 column */
+            .recharge-grid , .membership-grid , .billing-policies-grid , .ai-form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            /* Typography Scaling for Mobile */
+            /* .hero-content h1 {
+                font-size: 38px;
+                line-height: 1.2;
+            } */
+
+            /* .section-title {
+                font-size: 28px;
+            }
+
+            .price , .member-card , .m-price {
+                font-size: 32px;
+            } */
+
+            /* Fix AI Panel Header crowding */
+            .ai-panel-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .ai-panel-header button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* Keep Hero Stats 2x2 on mobile so they don't get absurdly long */
+            .hero-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Admin Stats Grid */
+        .admin-stats-wrapper {
+            display: grid;
+            grid-template-columns: repeat(auto-fit , minmax(200px , 1fr));
+            gap: 15px;
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            
+            /* 1. Fix the Stat Cards: Force them into a 2-column grid instead of 1 */
+            .admin-stats-wrapper {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 10px;
+            }
+            .admin-stats-wrapper > div {
+                padding: 12px 10px !important;
+                text-align: center;
+            }
+            /* Scale down the big numbers so they fit side-by-side */
+            .admin-stats-wrapper strong {
+                font-size: 16px !important; 
+            }
+            .admin-stats-wrapper span {
+                font-size: 10px !important;
+            }
+
+            /* 2. Fix the Table: Allow wrapping and dodge the floating bot */
+            .table-responsive-container {
+                /* Add padding at the bottom so the scrollbar sits above the floating bot */
+                padding-bottom: 20px; 
+            }
+            
+            .admin-table {
+                /* Override the nowrap rule so long IDs and emails can wrap to a new line */
+                white-space: normal !important; 
+            }
+            
+            .admin-table th, .admin-table td {
+                padding: 6px 5px; /* Reduce padding for smaller screens */
+                font-size: 10px; /* Shrink text slightly */
+                word-break: break-word; /* Force long MongoDB hashes/emails to break */
+                min-width: 100px; /* Ensure columns don't squish too much before scrolling */
+                /* font-weight: 500; */
+            }
+            
+            /* Give the first column (with the name/email/ID) a bit more room to breathe */
+            .admin-table td:first-child {
+                min-width: 220px;
+            }
+
+            /* Center the Admin Actions column (Trash Can) */
+            .admin-table th:last-child,
+            .admin-table td:last-child {
+                text-align: center !important;
+            }
+
+            .admin-table td:last-child {
+                display: flex !important;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                min-height: 80px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    
+    <!-- ========== HEADER (SCREENSHOT 1) ========== -->
+    <header>
+        <div class="nav-inner">
+            <a href="#" class="logo-box">
+                <div class="logo-badge"><i class="fa-solid fa-bolt-lightning"></i></div>
+                <div class="logo-text">APEX <span>FITNESS</span></div>
+            </a>
+
+            <div class="nav-content" id="main-nav-links">
+            <!-- 1. The Links -->
+                <ul class="nav-links">
+                    <li><a href="#" class="active">Home</a></li>
+                    <li><a href="#recharge"><i class="fa-solid fa-bolt" style="color:var(--accent-orange);"></i> Barcode</a></li>
+                    <li><a href="#ollama"><i class="fa-solid fa-robot" style="color:var(--accent-cyan);"></i> AI&nbsp;Coach</a></li>
+                    <li><a href="#membership">Membership&nbsp;&amp;&nbsp;Fees</a></li>
+                    <li><a href="#digitalid"><i class="fa-solid fa-barcode" style="color:var(--accent-cyan);"></i> Digital&nbsp;ID</a></li>
+                    <li id="nav-admin-link" style="display: none;"><a href="#" onclick="openAdminDashboard()"><i class="fa-solid fa-user-shield" style="color:var(--accent-orange);"></i> Admin</a></li>
+                </ul>
+
+                <!-- 2. The Action Buttons -->
+                <div class="nav-actions">
+                    <button class="btn-action-glass" id="themeToggle"><i class="fa-solid fa-sun" style="color:var(--gold);"></i> Light Mode</button>
+                    <button class="btn-action-glass" onclick="openModal('memberAuthModal')"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+                    <button class="btn-action-glass" onclick="openModal('adminAuthModal')"><i class="fa-solid fa-user-shield"></i> Admin</button>
+                    <button class="btn-action-orange" onclick="openModal('registerModal')"><i class="fa-solid fa-user-plus"></i> Register</button>
+                </div>
+            </div>
+
+            <div class="mobile-menu-btn" onclick="toggleNav()">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== HERO SECTION (SCREENSHOT 1) ========== -->
+    <div id="main-ui-container">
+        <section class="hero" id="home" class="section">
+            <div class="container hero-grid">
+                <div class="hero-content">
+                    <div class="hero-badge"><i class="fa-solid fa-trophy"></i> Premier Fitness Studio &amp; Performance Center</div>
+                    <h1>Transform Your Body,<br /><span class="highlight-orange">Elevate Your Life.</span></h1>
+                    <p>
+                        Register yourself, get a 3D flippable digital barcode ID card, recharge your gym pass online, and unlock 24/7 smart turnstile entry! Includes separate
+                        Member &amp; Admin portals, Dark/Light modes, and <strong>Ollama Free AI Fitness Coach</strong>.
+                    </p>
+                    <div class="hero-btns">
+                        <button class="btn-primary-orange" onclick="openModal('registerModal')"><i class="fa-solid fa-user-plus"></i> Register As Member Now</button>
+                        <a href="#digitalid" class="btn-glass"><i class="fa-solid fa-id-card"></i> View 3D Digital ID Card</a>
+                    </div>
+                </div>
+
+                <div class="hero-stats">
+                    <div class="stat-card"><div class="num">2,500+</div><div class="label">Active Members</div></div>
+                    <div class="stat-card"><div class="num">15+</div><div class="label">Master Coaches</div></div>
+                    <div class="stat-card"><div class="num">40+</div><div class="label">Weekly Classes</div></div>
+                    <div class="stat-card"><div class="num">24/7</div><div class="label">Smart Gate Access</div></div>
+                </div>
+            </div>
+            <div id="toast-container" class="toast-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999;"></div>
+        </section>
+
+        <!-- ========== BARCODE RECHARGE SYSTEM (SCREENSHOT 2) ========== -->
+        <section id="recharge">
+            <div class="container">
+                <div class="section-header">
+                    <div class="section-tag-orange"><i class="fa-solid fa-bolt"></i> BARCODE RECHARGE SYSTEM</div>
+                    <h2 class="section-title">Recharge Barcode &amp; <span class="orange">Unlock Gym Gate</span></h2>
+                    <p class="section-sub">Barcode mein recharge rahega tabhi gym gate unlock hoga! Choose a recharge plan below to extend your digital pass validity in Indian Rupees (₹).</p>
+                </div>
+
+                <div class="recharge-grid">
+                    <div class="recharge-card">
+                        <div class="card-badge">STANDARD</div>
+                        <div class="plan-name">1 Month Recharge</div>
+                        <div class="price">₹1,499 <small>/ 30 Days</small></div>
+                        <div class="desc">Unlocks turnstile barcode gate access for 30 consecutive days.</div>
+                        <button class="btn-glass" style="width:100%; justify-content:center;" onclick="openPayModal('APEX-IN-8801', 1499)"><i class="fa-solid fa-bolt"></i> Recharge ₹1,499 Now</button>
+                    </div>
+
+                    <div class="recharge-card best">
+                        <div class="card-badge">BEST VALUE</div>
+                        <div class="plan-name">3 Months Recharge</div>
+                        <div class="price">₹3,999 <small>/ 90 Days</small></div>
+                        <div class="desc">Unlocks turnstile barcode gate access for 90 days (Save ₹500!).</div>
+                        <button class="btn-primary-orange" style="width:100%; justify-content:center;" onclick="openPayModal('APEX-IN-8801', 3999)"><i class="fa-solid fa-bolt"></i> Recharge ₹3,999 Now</button>
+                    </div>
+
+                    <div class="recharge-card">
+                        <div class="card-badge">PRO CHOICE</div>
+                        <div class="plan-name">6 Months Recharge</div>
+                        <div class="price">₹6,999 <small>/ 180 Days</small></div>
+                        <div class="desc">Unlocks 180 days unlimited 24/7 gate access + free locker.</div>
+                        <button class="btn-cyan" style="width:100%; justify-content:center;" onclick="openPayModal('APEX-IN-8801', 6999)"><i class="fa-solid fa-bolt"></i> Recharge ₹6,999 Now</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== OLLAMA AI POWERED ENGINE (SCREENSHOT 3) ========== -->
+        <section id="ollama">
+            <div class="container">
+                <div class="section-header">
+                    <div class="section-tag-cyan"><i class="fa-solid fa-robot"></i> OLLAMA AI POWERED ENGINE</div>
+                    <h2 class="section-title">Free Ollama <span class="cyan">AI Fitness &amp; Diet Coach</span></h2>
+                    <p class="section-sub">Integrate local Ollama models (llama3, mistral, gemma, phi3) for 100% free, private workout plans &amp; Indian macro diet recommendations.</p>
+                </div>
+
+                <div class="ai-panel-box">
+                    <div class="ai-panel-header">
+                        <div class="ai-title-group">
+                            <div class="ai-bot-avatar"><i class="fa-solid fa-robot"></i></div>
+                            <div>
+                                <h3 style="font-size:20px; font-weight:800;">Apex AI Coach Generator</h3>
+                                <div class="status-pill"><span class="yellow-dot"></span> AI Hybrid Engine Ready (Ollama Fallback Active)</div>
+                            </div>
+                        </div>
+                        <button class="btn-glass" style="padding:8px 18px; font-size:13px;" onclick="openModal('ollamaSettingsModal')"><i class="fa-solid fa-gear"></i> Ollama Settings</button>
+                    </div>
+
+                    <div class="ai-form-row">
+                        <div class="form-group">
+                            <label>Fitness Goal</label>
+                            <select class="form-control" id="aiGoal">
+                                <option>Fat Loss &amp; Lean Muscle</option>
+                                <option>Strength Building</option>
+                                <option>Endurance &amp; Stamina</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Dietary Preference</label>
+                            <select class="form-control" id="aiDiet">
+                                <option>Indian Vegetarian (High Protein Paneer &amp; Dal)</option>
+                                <option>Non-Vegetarian (Lean Meats &amp; Eggs)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Target Days Per Week</label>
+                            <select class="form-control" id="aiDays">
+                                <option>4 Days Push/Pull/Legs</option>
+                                <option>3 Days Full Body</option>
+                                <option>5 Days Split</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn-cyan" style="width:100%; justify-content:center; font-size:15px;" onclick="generateAiPlan()"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Custom AI Workout &amp; Diet Plan</button>
+                    <div id="aiResultBox" style="display:none; margin-top:20px; padding:20px; background:var(--bg-primary); border-radius:10px; border-left:4px solid var(--accent-cyan); font-size:14px; color:var(--text-secondary);">
+                        <div id="ai-output-text-content"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== TRANSPARENT PRICING (SCREENSHOT 4) ========== -->
+        <section id="membership">
+            <div class="container">
+                <div class="section-header">
+                    <div class="section-tag-orange">TRANSPARENT PRICING (INR)</div>
+                    <h2 class="section-title">Membership &amp; <span class="orange">Fee Structure (₹)</span></h2>
+                    <p class="section-sub">All subscription rates are in Indian Rupees (₹). No hidden charges. Clear, predictable billing with standard ₹999 one-time setup fee.</p>
+                </div>
+
+                <div class="membership-grid">
+                    <div class="member-card">
+                        <div class="popular-badge">BUDGET FRIENDLY</div>
+                        <div class="m-name">Basic Pass</div>
+                        <div class="m-desc">Essential access for independent fitness enthusiasts.</div>
+                        <div class="m-price">₹1,499 <span style="font-size:16px; color:var(--text-secondary);">/ month</span></div>
+                        <div class="setup-badge">🏷️ ₹999 One-Time Setup &amp; Digital ID Card Fee</div>
+                        <ul>
+                            <li><i class="fa-solid fa-check check"></i> Standard Gym Floor Access (5am - 10pm)</li>
+                            <li><i class="fa-solid fa-check check"></i> Smart Barcode Turnstile Gate Access</li>
+                            <li><i class="fa-solid fa-check check"></i> Full Cardio &amp; Free Weights Zone</li>
+                            <li><i class="fa-solid fa-check check"></i> Locker Room &amp; Shower Facilities</li>
+                            <li><i class="fa-solid fa-check check"></i> Free Mobile App Attendance Tracker</li>
+                            <li><i class="fa-solid fa-xmark cross"></i> Group Class Reservations</li>
+                            <li><i class="fa-solid fa-xmark cross"></i> Recovery Lounge (Sauna/Ice Bath)</li>
+                        </ul>
+                        <button class="btn-glass" style="width:100%; justify-content: center;" onclick="startCheckout('Basic Pass')">Choose Basic (₹1,499/mo)</button>
+                    </div>
+
+                    <div class="member-card popular">
+                        <div class="popular-badge">MOST POPULAR</div>
+                        <div class="m-name">Pro Fitness</div>
+                        <div class="m-desc">Complete package with unlimited group classes &amp; perks.</div>
+                        <div class="m-price">₹2,499 <span style="font-size:16px; color:var(--text-secondary);">/ month</span></div>
+                        <div class="setup-badge">🏷️ ₹999 One-Time Setup Fee Included</div>
+                        <ul>
+                            <li><i class="fa-solid fa-check check"></i> Full 24/7 Studio Barcode Access</li>
+                            <li><i class="fa-solid fa-check check"></i> Unlimited HIIT, Yoga &amp; Spin Classes</li>
+                            <li><i class="fa-solid fa-check check"></i> 1 Free Personal Training Orientation</li>
+                            <li><i class="fa-solid fa-check check"></i> Dedicated Locker &amp; Sauna Access</li>
+                            <li><i class="fa-solid fa-check check"></i> Free Guest Pass (1 per month)</li>
+                            <li><i class="fa-solid fa-check check"></i> Flexible 5-day Payment Grace Period</li>
+                        </ul>
+                        <button class="btn-primary-orange" style="width:100%; justify-content: center;" onclick="startCheckout('Pro Fitness')">Get Pro Plan (₹2,499/mo)</button>
+                    </div>
+
+                    <div class="member-card">
+                        <div class="popular-badge">PREMIUM PLAN</div>
+                        <div class="m-name">VIP Performance</div>
+                        <div class="m-desc">All-inclusive elite coaching &amp; unlimited recovery suite.</div>
+                        <div class="m-price">₹3,999 <span style="font-size:16px; color:var(--text-secondary);">/ month</span></div>
+                        <div class="setup-badge">🏷️ ₹999 Setup Fee Waived!</div>
+                        <ul>
+                            <li><i class="fa-solid fa-check check"></i> 24/7 VIP Priority Barcode &amp; NFC Pass</li>
+                            <li><i class="fa-solid fa-check check"></i> Unlimited Group Classes &amp; Workshops</li>
+                            <li><i class="fa-solid fa-check check"></i> 2 Monthly Personal Training Sessions</li>
+                            <li><i class="fa-solid fa-check check"></i> Unlimited Infrared Sauna &amp; Ice Bath</li>
+                            <li><i class="fa-solid fa-check check"></i> Permanent Reserved Locker</li>
+                            <li><i class="fa-solid fa-check check"></i> Custom Nutrition &amp; Meal Planner</li>
+                        </ul>
+                        <button class="btn-cyan" style="width:100%; justify-content: center;" onclick="startCheckout('VIP Performance')">Join VIP (₹3,999/mo)</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== BILLING POLICIES & LIVE PORTAL TOOL (SCREENSHOT 5) ========== -->
+        <section id="billing">
+            <div class="container">
+                <div class="section-header">
+                    <div class="section-tag-orange">BILLING POLICIES (INR)</div>
+                    <h2 class="section-title">Payment Terms &amp; <span class="cyan">Due Date Policy</span></h2>
+                    <p class="section-sub">Clear billing cycles, grace periods, and late fee guidelines in Indian Rupees (₹).</p>
+                </div>
+
+                <div class="billing-policies-grid">
+                    <div class="policy-card">
+                        <div class="policy-icon-box"><i class="fa-solid fa-calendar-check"></i></div>
+                        <h4>Monthly Billing Cycle</h4>
+                        <p>Membership fees are automatically debited on the 1st of every month via UPI, NetBanking, or Credit/Debit Card.</p>
+                    </div>
+                    <div class="policy-card">
+                        <div class="policy-icon-box"><i class="fa-solid fa-hourglass-half"></i></div>
+                        <h4>5-Day Grace Period</h4>
+                        <p>Enjoy a penalty-free grace period from the 1st to the 5th to clear your monthly subscription.</p>
+                    </div>
+                    <div class="policy-card">
+                        <div class="policy-icon-box"><i class="fa-solid fa-circle-exclamation"></i></div>
+                        <h4>Late Fee Policy</h4>
+                        <p>A standard ₹300 late fee is automatically applied on the 6th of the month if balance remains unpaid.</p>
+                    </div>
+                    <div class="policy-card">
+                        <div class="policy-icon-box"><i class="fa-solid fa-file-contract"></i></div>
+                        <h4>Cancellation Policy</h4>
+                        <p>No long-term locks. Cancel anytime with a 30-day written notice via member portal or desk.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 3D DIGITAL RFID ID CARD SECTION ========== -->
+        <section id="digitalid">
+            <div class="container">
+                <div class="section-header">
+                    <div class="section-tag-cyan"><i class="fa-solid fa-id-card"></i> SMART SECURITY ENTRY</div>
+                    <h2 class="section-title">Digital Gym ID Card &amp; <span class="cyan">Barcode System</span></h2>
+                    <p class="section-sub">Click on the card below or hit Flip Card to see the inner back side details &amp; emergency rules!</p>
+                </div>
+
+                <div style="text-align:center; margin-bottom:20px;">
+                    <button class="btn-glass" onclick="flipIdCard()"><i class="fa-solid fa-rotate"></i> Flip ID Card (Front / Inner Back)</button>
+                </div>
+
+                <div class="id-card-wrapper">
+                    <div class="flip-card-inner" id="mainFlipCard">
+                        <!-- FRONT -->
+                        <!-- Added id="gym-id-card-front" to the face wrapper -->
+                        <div class="id-card-face" id="gym-id-card-front">
+                            
+                            <!-- Added id="barcode-expired-overlay" (Hidden by default, JS turns it on if expired) -->
+                            <div id="barcode-expired-overlay" style="display:none; position:absolute; top:0; left:0; right:0; bottom:0; background:rgba(255,0,0,0.1); z-index:10; border-radius:12px;"></div>
+                            
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                                <div class="logo-box">
+                                    <div class="logo-badge" style="width:30px; height:30px; font-size:0.9rem;"><i class="fa-solid fa-bolt-lightning"></i></div>
+                                    <div class="logo-text" style="font-size:1.1rem;">APEX <span>FITNESS</span></div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <!-- Added id="card-display-status-badge" -->
+                                    <span id="card-display-status-badge" style="background:var(--success); color:#fff; padding:3px 6px; border-radius:4px; font-size:10px; font-weight:bold;">PAID</span>
+                                    <span style="font-size:11px; color:var(--accent-cyan); font-weight:800;">SMART RFID</span>
+                                </div>
+                            </div>
+                            
+                            <div style="font-size:12px; color:var(--text-secondary);">MEMBER NAME</div>
+                            <!-- Added id="card-display-name" -->
+                            <div id="card-display-name" style="font-size:20px; font-weight:900; margin-bottom:12px;">Alex Johnson</div>
+                            
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px; font-size:12px;">
+                                <!-- Added id="card-display-id" -->
+                                <div><span style="color:var(--text-secondary);">MEMBER ID</span><br><strong id="card-display-id">APEX-IN-8801</strong></div>
+                                <!-- Added id="card-display-tier" -->
+                                <div><span style="color:var(--text-secondary);">PLAN</span><br><strong id="card-display-tier">Pro Fitness (₹2,499/mo)</strong></div>
+                            </div>
+                            
+                            <!-- Added id="card-display-exp" (This was completely missing) -->
+                            <div id="card-display-exp" style="font-size:11px; font-weight:600; color:var(--accent-orange); margin-bottom:16px;">Tenure: -- Days Active</div>
+                            
+                            <!-- Barcode Area -->
+                            <div style="text-align:center; padding:12px; background:#FFF; border-radius:8px; color:#000; position:relative; overflow:hidden;">
+                                
+                                <!-- Laser scanning animation -->
+                                <div id="laser-line" style="display:none; position:absolute; top:0; left:0; width:100%; height:2px; background:red; box-shadow: 0 0 10px red;"></div>
+                                
+                                <!-- Real Scannable Barcode SVG -->
+                                <svg id="member-barcode" style="max-width: 100%; height: auto;"></svg>
+                                
+                                <!-- Hidden data stream -->
+                                <div id="barcode-data-stream" style="display:none;"></div>
+                                
+                                <!-- The actual ID number underneath -->
+                                <div id="barcode-number-text" style="font-family:monospace; font-size:11px; font-weight:700; margin-top:4px;">*Apex-01*</div>
+
+                            </div>
+                        </div>
+                        
+                        <!-- BACK -->
+                        <div class="id-card-face id-card-back">
+                            <div style="font-size:14px; font-weight:800; color:var(--accent-cyan); margin-bottom:12px;">APEX INNER MEMBER PASS</div>
+                            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">RFID UID: 8801-APEX-SEC</p>
+                            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">Emergency Contact: +91 98200 12345</p>
+                            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">Assigned Locker: Locker #42 (Zone B)</p>
+                            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:16px;">Allowed Hours: 24/7 Unlimited Gate Access</p>
+                            <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">Gym Rules: Non-transferable digital ID. Barcode scan mandatory at turnstile entrance. Proper athletic wear required.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========== ADMIN PANEL SECTION (HIDDEN BY DEFAULT) ========== -->
+    <section id="admin-panel-section" style="display: none; padding: 80px 0; min-height: 80vh;">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-tag-orange"><i class="fa-solid fa-user-shield"></i> ADMIN DASHBOARD</div>
+                <h2 class="section-title">Live MongoDB <span class="orange">Database</span></h2>
+            </div>
+            
+            <!-- Dashboard & Financial Controls -->
+            <div style="display:flex; justify-content:space-between; margin-bottom: 24px; align-items: center; flex-wrap: wrap; gap: 15px;">
+                <button class="btn-glass" onclick="closeAdminDashboard()"><i class="fa-solid fa-arrow-left"></i> Back to Public Portal</button>
+                
+                <div class="admin-stats-wrapper">
+                    <!-- Existing User Counters -->
+                    <div style="background:var(--bg-card); border: 1px solid var(--border-color); padding: 12px 20px; border-radius: var(--radius-sm);">
+                        <span style="color:var(--text-secondary); font-size:12px;">Active Members</span><br>
+                        <strong style="color:var(--success); font-size: 20px;" id="admin-cnt-active">0</strong>
+                    </div>
+                    <div style="background:var(--bg-card); border: 1px solid var(--border-color); padding: 12px 20px; border-radius: var(--radius-sm);">
+                        <span style="color:var(--text-secondary); font-size:12px;">Overdue Accounts</span><br>
+                        <strong style="color:var(--danger); font-size: 20px;" id="admin-cnt-overdue">0</strong>
+                    </div>
+
+                    <!-- NEW: Live Revenue Counters -->
+                    <div style="background:var(--bg-card); border: 1px solid var(--accent-orange); padding: 12px 20px; border-radius: var(--radius-sm); box-shadow: 0 0 15px rgba(255, 94, 20, 0.1);">
+                        <span style="color:var(--text-secondary); font-size:12px;">Monthly Recurring (MRR)</span><br>
+                        <strong style="color:var(--accent-orange); font-size: 20px;" id="admin-rev-mrr">₹0</strong>
+                    </div>
+                    <div style="background:var(--bg-card); border: 1px solid var(--accent-cyan); padding: 12px 20px; border-radius: var(--radius-sm);">
+                        <span style="color:var(--text-secondary); font-size:12px;">Setup Fees Collected</span><br>
+                        <strong style="color:var(--accent-cyan); font-size: 20px;" id="admin-rev-setup">₹0</strong>
+                    </div>
+                    <div style="background:var(--bg-card); border: 1px solid var(--gold); padding: 12px 20px; border-radius: var(--radius-sm);">
+                        <span style="color:var(--text-secondary); font-size:12px;">Total Cash Generated</span><br>
+                        <strong style="color:var(--gold); font-size: 20px;" id="admin-rev-total">₹0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MOVED LIVE PORTAL TOOL -->
+            <div class="live-portal-box" style="margin: 0 auto 30px; width: 100%; max-width: 100%;">
+                <div class="section-tag-cyan" style="margin-bottom:12px;">ADMIN SEARCH TOOL</div>
+                <h3 style="font-size:22px; font-weight:800; margin-bottom:6px;">Quick Member Lookup</h3>
+                
+                <div style="display:flex; gap:12px; max-width:600px; margin: 16px auto 0;">
+                    <input type="text" class="form-control" id="lookupId" placeholder="Enter Member ID (e.g. APEX-IN-8801) or Full Name">
+                    <button class="btn-primary-orange" style="white-space:nowrap;" onclick="runMemberLookup()"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+                </div>
+                <div id="lookupResult" style="display:none; margin-top:24px; padding:20px; background:var(--bg-primary); border-radius:12px; text-align:left; border:1px solid var(--border-color);"></div>
+            </div>
+
+            <!-- The Data Table -->
+            <div class="table-responsive-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Member Info</th>
+                            <th>Plan & Dues</th>
+                            <th>Status & Tenure</th>
+                            <th>Workout Log</th>
+                            <th>Gate Access</th>
+                            <th>Admin Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-members-tbody">
+                        <!-- JavaScript will fetch and inject MongoDB rows here! -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <!-- ========== FOOTER ========== -->
+    <footer id="contact" style="padding: 60px 0 20px; background: var(--bg-primary);">
+        <div class="container">
+            <div class="footer-grid">
+                <!-- Column 1: Brand -->
+                <div>
+                    <a href="#" class="logo-box" style="margin-bottom:20px; display:inline-flex;">
+                        <div class="logo-badge"><i class="fa-solid fa-bolt-lightning"></i></div>
+                        <div class="logo-text">APEX <span>FITNESS</span></div>
+                    </a>
+                    <p style="color:var(--text-secondary); font-size:14px; padding-right: 20px;">
+                        Apex Fitness Studio is dedicated to high-performance training, dynamic group fitness, and modern member services in India.
+                    </p>
+                </div>
+                
+                <!-- Column 2: Links -->
+                <div>
+                    <h5 style="color:#FFF; font-size:16px; margin-bottom:16px; margin-top:8px;">Quick Links</h5>
+                    <ul style="list-style:none; line-height:2.2; font-size:14px; color:var(--text-secondary);">
+                        <li><a href="#" style="transition: color 0.3s;" onmouseover="this.style.color='var(--accent-orange)'" onmouseout="this.style.color='var(--text-secondary)'">Home</a></li>
+                        <li><a href="#membership" style="transition: color 0.3s;" onmouseover="this.style.color='var(--accent-orange)'" onmouseout="this.style.color='var(--text-secondary)'">Membership Plans (₹)</a></li>
+                        <li><a href="#recharge" style="transition: color 0.3s;" onmouseover="this.style.color='var(--accent-orange)'" onmouseout="this.style.color='var(--text-secondary)'">Barcode Recharge</a></li>
+                        <li><a href="#digitalid" style="transition: color 0.3s;" onmouseover="this.style.color='var(--accent-orange)'" onmouseout="this.style.color='var(--text-secondary)'">Digital ID Card View</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Column 3: Hours -->
+                <div>
+                    <h5 style="color:#FFF; font-size:16px; margin-bottom:16px; margin-top:8px;">Opening Hours</h5>
+                    <p style="color:var(--text-secondary); font-size:14px; line-height:2.2;">
+                        Mon – Fri: 5:00 AM – 11:00 PM<br>
+                        Sat – Sun: 6:00 AM – 9:00 PM<br>
+                        <strong style="color:var(--accent-orange); display:inline-block; margin-top:4px;">
+                            <i class="fa-solid fa-key"></i> VIP: 24/7 Keycard Access
+                        </strong>
+                    </p>
+                </div>
+                
+                <!-- Column 4: Contact -->
+                <div>
+                    <h5 style="color:#FFF; font-size:16px; margin-bottom:16px; margin-top:8px;">Contact</h5>
+                    <ul style="list-style:none; line-height:2.2; font-size:14px; color:var(--text-secondary);">
+                        <li><i class="fa-solid fa-location-dot" style="color:var(--accent-cyan); width:20px;"></i> 500 Performance Way, Mumbai</li>
+                        <li><i class="fa-solid fa-phone" style="color:var(--accent-cyan); width:20px;"></i> +91 98200 12345</li>
+                        <li><i class="fa-solid fa-envelope" style="color:var(--accent-cyan); width:20px;"></i> contact@apexfitness.in</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="text-align:center; padding-top:24px; margin-top:40px; border-top:1px solid var(--border-color); font-size:13px; color:var(--text-secondary);">
+                © 2026 Apex Fitness Studio India. All rights reserved. | Privacy Policy | Terms &amp; Conditions
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========== FLOATING OLLAMA AI BOT ICON FROM SCREENSHOT ========== -->
+    <div class="floating-ai-btn" onclick="document.getElementById('ollama').scrollIntoView({behavior:'smooth'})" title="Apex AI Fitness Coach">
+        <i class="fa-solid fa-robot"></i>
+        <span class="online-dot"></span>
+    </div>
+
+    <!-- ==========================================================================
+       ALL 8 MODALS INTEGRATED
+       ========================================================================== -->
+    <!-- MODAL 1: MEMBER LOGIN -->
+    <div class="modal-overlay" id="memberAuthModal">
+        <div class="modal-box">
+            <span class="modal-close" onclick="closeModal('memberAuthModal')">&times;</span>
+            <h3 style="font-size:22px; margin-bottom:6px;">Member Portal Sign In</h3>
+            <p style="color:var(--text-secondary); font-size:13px; margin-bottom:20px;">Demo: member@apex.com / member123</p>
+            <div class="form-group"><label>Email Address</label><input type="email" class="form-control" id="member-email-input" placeholder="member@apex.com"></div>
+            <div class="form-group"><label>Password</label><input type="password" class="form-control" id="member-password-input" placeholder="member123"></div>
+            <button class="btn-primary-orange" style="width:100%; justify-content:center; margin-top:10px;" onclick="handleMemberLogin()">Sign In To Member Portal</button>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ADMIN LOGIN -->
+    <div class="modal-overlay" id="adminAuthModal">
+        <div class="modal-box">
+            <span class="modal-close" onclick="closeModal('adminAuthModal')">&times;</span>
+            <h3 style="font-size:22px; margin-bottom:6px;">Admin Gateway Sign In</h3>
+            <p style="color:var(--text-secondary); font-size:13px; margin-bottom:20px;">Demo: admin@apex.com / admin123</p>
+            <div class="form-group">
+                <label>Admin ID</label><input type="email" class="form-control" id="admin-email-input" placeholder="admin@apex.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label><input type="password" class="form-control" id="admin-password-input" placeholder="admin123">
+            </div>
+            <button class="btn-cyan" style="width:100%; justify-content:center; margin-top:10px;" onclick="handleAdminLogin()">Authenticate As Admin</button>
+        </div>
+    </div>
+
+    <!-- MODAL 3: MEMBER REGISTRATION WIZARD -->
+    <div class="modal-overlay" id="registerModal">
+        <div class="modal-box" style="max-width:600px;">
+            <span class="modal-close" onclick="closeModal('registerModal')">&times;</span>
+            <h3 style="font-size:22px; margin-bottom:6px;">Member Self-Registration</h3>
+            <p style="color:var(--text-secondary); font-size:13px; margin-bottom:20px;">Register your account securely.</p>
+            
+            <!-- Added IDs to all inputs and included a Password field -->
+            <div class="form-group"><label>Full Name *</label><input type="text" id="reg-name" class="form-control" placeholder="Rahul Sharma"></div>
+            <div class="form-group"><label>Email Address *</label><input type="email" id="reg-email" class="form-control" placeholder="rahul@example.com" required></div>
+            <div class="form-group"><label>Phone Number *</label><input type="tel" id="reg-phone" class="form-control" pattern="[0-9]{10}" placeholder="+91 98765 43210" required></div>
+            <div class="form-group"><label>Password *</label><input type="password" id="reg-password" class="form-control" placeholder="Create a secure password" minlength="8" required></div>
+            <div class="form-group">
+                <label>Membership Tier</label>
+                <select class="form-control" id="reg-tier">
+                    <option value="Pro Fitness">Pro Fitness - ₹2,499/mo</option>
+                    <option value="Basic Pass">Basic Pass - ₹1,499/mo</option>
+                    <option value="VIP Performance">VIP Performance - ₹3,999/mo</option>
+                </select>
+            </div>
+            
+            <!-- Updated onclick to call our new function -->
+            <button class="btn-primary-orange" style="width:100%; justify-content:center; margin-top:10px;" onclick="handleRegistration()">Register & Create Digital ID Card 🎉</button>
+        </div>
+    </div>
+
+    <!-- MODAL 4: PAY DUES & RECHARGE -->
+    <div class="modal-overlay" id="payModal">
+        <div class="modal-box">
+            <span class="modal-close" onclick="closeModal('payModal')">&times;</span>
+            <h3 style="font-size:22px; margin-bottom:6px;">Pay Dues &amp; Recharge Barcode (₹)</h3>
+            <p style="color:var(--text-secondary); font-size:13px; margin-bottom:20px;">Supports UPI, GPay, PhonePe &amp; NetBanking</p>
+            <div style="font-size:14px; margin-bottom:12px;">Account ID: <strong id="payMemberId">APEX-IN-8801</strong></div>
+            <div style="font-size:24px; font-weight:900; color:var(--accent-orange); margin-bottom:20px;">Total: ₹<span id="payAmount">1499</span></div>
+            <div class="form-group"><label>UPI ID or Cardholder Name</label><input type="text" class="form-control" value="rahul@upi"></div>
+            <button class="btn-primary-orange" style="width:100%; justify-content:center; margin-top:10px;" onclick="closeModal('payModal'); alert('Payment Successful! Barcode Recharge Activated for Gate Access.');">Submit Payment &amp; Re-Activate Barcode</button>
+        </div>
+    </div>
+
+    <!-- MODAL 5: OLLAMA SETTINGS -->
+    <div class="modal-overlay" id="ollamaSettingsModal">
+        <div class="modal-box">
+            <span class="modal-close" onclick="closeModal('ollamaSettingsModal')">&times;</span>
+            <h3 style="font-size:22px; margin-bottom:6px;">Ollama Free AI Settings</h3>
+            <p style="color:var(--text-secondary); font-size:13px; margin-bottom:20px;">Configure local or remote Ollama endpoint &amp; model</p>
+            <div class="form-group"><label>Ollama API Base Endpoint URL</label><input type="text" class="form-control" value="http://localhost:11434"></div>
+            <div class="form-group"><label>Model Name</label><input type="text" class="form-control" value="llama3:latest"></div>
+            <button class="btn-cyan" style="width:100%; justify-content:center; margin-top:10px;" onclick="closeModal('ollamaSettingsModal'); alert('Ollama Endpoint Settings Saved!');">Save AI Settings</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <script type="module" src="js/main.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.14/purify.min.js"></script>
+    <script>
+        window.toggleNav = function() {
+            const navContainer = document.getElementById('main-nav-links');
+            navContainer.classList.toggle('active');
+        };
+    </script>
+</body>
+</html>
