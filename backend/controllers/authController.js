@@ -1,142 +1,128 @@
 const Member = require('../models/member');
-const Counter = require('../models/counter');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken')
+const jwt = require('jsonwebtoken');
 
-exports.registerMember = async (req , res) => {
+exports.registerMember = async (req, res) => {
     try {
         // 1. Extract data from the incoming request body
-        const { name , email , phone , password , planTier , paymentId } = req.body;
+        const { name, email, phone, password, planTier, paymentId } = req.body;
+        const normalizedEmail = email.toLowerCase();
 
         // 2. Check if a member with this email already exists
-        const existingMember = await Member.findOne({ email });
-        if(existingMember) {
-            return res.status(400).json({ message : "A Member With This Email Already Exists." });
+        const existingMember = await Member.findOne({ email: normalizedEmail });
+        if (existingMember) {
+            return res.status(400).json({ message: "A Member With This Email Already Exists." });
         }
 
         // 3. Hash the password securely
-        // const salt = bcrypt.genSalt(10);
-        // console.log(salt);
-        const hashedPassword = await bcrypt.hash(password , 10);
+        const hashedPassword = await bcrypt.hash(password, 10);
 
-        if(existingMember) {
-            return res.status(400).json({ message : "A Member With This Email Already Exists." });
+        // 4. Generate a unique random 4-digit APEX ID
+        let customMemberId;
+        let isUnique = false;
+
+        while (!isUnique) {
+            const randomFourDigits = Math.floor(1000 + Math.random() * 9000);
+            customMemberId = `APEX-${randomFourDigits}`;
+
+            const idExists = await Member.findOne({ memberId: customMemberId });
+            if (!idExists) {
+                isUnique = true;
+            }
         }
 
-        // --- NEW BARCODE LOGIC ---
-        // Find the counter, increment by 1. If it doesn't exist, create it (upsert)
-        const counter = await Counter.findOneAndUpdate(
-            { id: 'autoval' },
-            { $inc: { seq: 1 } },
-            { returnDocument: 'after', upsert: true }
-        );
-        
-        const paddedSeq = String(counter.seq).padStart(2, '0');
-        const customMemberId = `APEX-${paddedSeq}`;
-        // -------------------------
-
-        // 4. Calculate the Expiry Date
+        // 5. Calculate the Expiry Date (30 days from today)
         const expiryDate = new Date();
         expiryDate.setDate(expiryDate.getDate() + 30);
 
-        // 5. Create the new member object using our Mongoose Schema
+        // 6. Create and save the new member
         const newMember = new Member({
-            memberId: customMemberId, // Add the generated ID here
-            name ,
-            email ,
-            phone ,
-            password : hashedPassword ,
-            planTier : planTier || "Basic Pass" ,
-            paymentId : paymentId,
-            subscriptionExpiryDate : expiryDate
+            memberId: customMemberId,
+            name,
+            email: normalizedEmail,
+            phone,
+            password: hashedPassword,
+            planTier: planTier || "Basic Pass",
+            paymentId,
+            subscriptionExpiryDate: expiryDate
         });
 
-        // 6. Save it to MongoDB!
         await newMember.save();
 
-        // 7. Send a success response back to the client
+        // 7. Send success response
         res.status(201).json({
-            message : "Member Registered Succesfully !!" , 
-            memberId : newMember._id
+            message: "Member Registered Successfully!!",
+            memberId: newMember.memberId
         });
 
     } catch (error) {
-        console.error("Registration Error : " , error);
-        res.status(500).json({ message : "Internal Server Error" });
+        console.error("Registration Error:", error);
+        res.status(500).json({ message: "Internal Server Error" });
     }
 };
 
-exports.loginMember = async (req , res) => {
+exports.loginMember = async (req, res) => {
     try {
-        const { email , password } = req.body;
+        const { email, password } = req.body;
 
-        // 1. Check if the user exists in the database
-        const member = await Member.findOne({email: email.toLowerCase() });
-        if(!member) {
-            return res.status(404).json({ message : "Member not found. Please Register." });
+        const member = await Member.findOne({ email: email.toLowerCase() });
+        if (!member) {
+            return res.status(404).json({ message: "Member not found. Please Register." });
         }
 
-        // 2. Compare the plain-text password with the hashed password in MongoDB
-        const isMatch   = await bcrypt.compare(password , member.password);
-        if(!isMatch) {
-            return res.status(401).json({ message : "Invalid Credentials." })
+        const isMatch = await bcrypt.compare(password, member.password);
+        if (!isMatch) {
+            return res.status(401).json({ message: "Invalid Credentials." });
         }
 
-        // 3. Calculate accurate days remaining based on expiry date
         const today = new Date();
         const expiry = new Date(member.subscriptionExpiryDate);
         const diffTime = expiry - today;
         const daysRemaining = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-        // Update :- Creating JWT Payload 
         const payload = {
-            id : member._id ,
-            role : 'member'
+            id: member._id,
+            role: 'member'
         };
 
-        // 2. Sign the Token
-        const token = jwt.sign(payload , process.env.JWT_SECRET , { expiresIn : '7d' });
+        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '7d' });
 
-        // 4. Send back the user data (Do NOT send the password back!)
         res.status(200).json({
-            token : token ,
-            message : "Login Successful !",
-            member : {
-                id : member._id ,
-                memberId : member.memberId , // <-- Make sure this line is here
-                name : member.name ,
-                email : member.email ,
-                planTier : member.planTier ,
-                daysRemaining : daysRemaining > 0 ? daysRemaining : 0,
-                barcodeActive : member.barcodeActive 
+            token,
+            message: "Login Successful!",
+            member: {
+                id: member._id,
+                memberId: member.memberId,
+                name: member.name,
+                email: member.email,
+                planTier: member.planTier,
+                daysRemaining: daysRemaining > 0 ? daysRemaining : 0,
+                barcodeActive: member.barcodeActive
             }
         });
 
     } catch (error) {
-        console.error("Login Error : " , error);
-        res.status(500).json({ message : "Internal Server Error"})
+        console.error("Login Error:", error);
+        res.status(500).json({ message: "Internal Server Error" });
     }
-}
+};
 
 exports.getCurrentMember = async (req, res) => {
     try {
-        // 1. THE FIX: Intercept the Admin token before querying MongoDB!
         if (req.user.role === 'admin' || req.user.id === 'system_admin') {
             return res.status(200).json({
                 _id: 'system_admin',
                 name: 'Gym Manager',
-                email: process.env.ADMIN_EMAIL, // Or just hardcode the email here
+                email: process.env.ADMIN_EMAIL,
                 role: 'admin'
             });
         }
 
-        // 2. If it's a normal member, proceed with the database search
-        const member = await Member.findById(req.user.id).select('-password'); 
-        
+        const member = await Member.findById(req.user.id).select('-password');
         if (!member) {
             return res.status(404).json({ message: 'Member not found' });
         }
-        
+
         res.status(200).json(member);
     } catch (error) {
         console.error("Fetch Member Error:", error);
@@ -144,129 +130,102 @@ exports.getCurrentMember = async (req, res) => {
     }
 };
 
-// Admin Login
-exports.adminLogin = async (req , res) => {
+exports.adminLogin = async (req, res) => {
     try {
-        const { email , password } = req.body;
+        const { email, password } = req.body;
 
-        // Compare with the secure .env variables
-        if(email === process.env.ADMIN_EMAIL && password === process.env.ADMIN_PASSWORD) {
-            // 1. Create a special Admin payload
+        if (email === process.env.ADMIN_EMAIL && password === process.env.ADMIN_PASSWORD) {
             const payload = {
-                id : 'system_admin' ,
-                role : 'admin'
+                id: 'system_admin',
+                role: 'admin'
             };
 
-            // 2. Sign the token
-            const token = jwt.sign(payload , process.env.JWT_SECRET , { expiresIn : '1d' });
+            const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1d' });
 
-            // 3. Send it back
             res.status(200).json({
-                token : token,
-                admin : { name : 'Gym Manager' , email : email , role : 'admin' }
+                token,
+                admin: { name: 'Gym Manager', email, role: 'admin' }
             });
-
         } else {
-            res.status(401).json({ message : 'Invalid Admin Credentials' });
+            res.status(401).json({ message: 'Invalid Admin Credentials' });
         }
 
-    } catch(error) {
+    } catch (error) {
         console.error("Admin Login Error:", error);
         res.status(500).json({ message: 'Server error' });
-    }   
-} 
-
-exports.getAllMembers = async (req , res) => {
-    try {
-        // Find all members in the database. 
-        // The .select('-password') MongoDB to send all data EXCEPT the hashed passwords!
-        const member = await Member.find().select('-password');
-
-        // Send the array of members back to the frontend
-        res.status(200).json(member);   
-
-    } catch(error) {
-        console.error("Fetch Members Error : " , error);
-        res.status(500).json({ message : "failed To fetch Members from The database"});
     }
 };
 
-exports.deleteMember = async (req , res) => {
+exports.getAllMembers = async (req, res) => {
     try {
-        // req.params.id grabs the ID from the URL (e.g., /api/auth/members/12345)
+        const members = await Member.find().select('-password');
+        res.status(200).json(members);
+    } catch (error) {
+        console.error("Fetch Members Error:", error);
+        res.status(500).json({ message: "Failed to fetch members from the database" });
+    }
+};
+
+exports.deleteMember = async (req, res) => {
+    try {
         const deletedMember = await Member.findByIdAndDelete(req.params.id);
+        if (!deletedMember) {
+            return res.status(404).json({ message: "Member Not Found" });
+        }
 
-        if(!deletedMember) {
-            return res.status(404).json({ message : "Member Not Found" });
-        } 
-
-        res.status(200).json({ message : "Member Permanently Deleted." });
-
-    } catch(error) {
-        console.error("Delete Member Error : " , error);
-        res.status(500).json({ message : "Failed To Delete Member. "});
+        res.status(200).json({ message: "Member Permanently Deleted." });
+    } catch (error) {
+        console.error("Delete Member Error:", error);
+        res.status(500).json({ message: "Failed To Delete Member." });
     }
 };
 
-exports.rechargeMember = async (req , res) => {
+exports.rechargeMember = async (req, res) => {
     try {
         const { days } = req.body;
         const member = await Member.findById(req.params.id);
 
-        if(!member) {
-            return res.status(404).json({ message : "Member Not Found." });
+        if (!member) {
+            return res.status(404).json({ message: "Member Not Found." });
         }
 
-        console.log("Database sees planTier as:", member.planTier);
-
-        // Figure out how much cash the Admin just collected
         let cashReceived = 0;
         if (member.planTier === 'Basic Pass') {
             cashReceived = 1499;
-        } else if(member.planTier === 'Pro Fitness') {
+        } else if (member.planTier === 'Pro Fitness') {
             cashReceived = 2499;
-        } else if(member.planTier === 'VIP Performance') {
+        } else if (member.planTier === 'VIP Performance') {
             cashReceived = 3999;
         }
 
-        console.log("Cash Calculated:", cashReceived);
-
-        // Add that cash to the member's lifetime offline payments!
         member.manualCashCollected = (member.manualCashCollected || 0) + cashReceived;
-
-        console.log("New Drawer Total:" , member.manualCashCollected);
 
         const today = new Date();
         const currentExpiry = new Date(member.subscriptionExpiryDate);
 
-        // If expired, start the new time from today.
-        // If still active, add the new time to their existing expiry date.
-        if(currentExpiry < today) {
+        if (currentExpiry < today) {
             member.subscriptionExpiryDate = new Date(today.setDate(today.getDate() + days));
         } else {
             member.subscriptionExpiryDate = new Date(currentExpiry.setDate(currentExpiry.getDate() + days));
-
-            // Ensure the turnstile gate barcode is unblocked
-            member.barcodeActive = true;
-
-            // Save the updated user to MongoDB
-            await member.save();
-
-            res.status(200).json({ message : `Successfully recharged for ${days} days.` });
-
         }
-        
-    } catch(error) {
-        console.error("Recharge Error : " , error);
-        res.status(500).json({ message : "Failed To Process Manuel Recharge." });
-    }
-}
 
-exports.getRevenueAnalytics = async (req , res) => {
+        // Fixed: Runs for BOTH expired and active members
+        member.barcodeActive = true;
+        await member.save();
+
+        res.status(200).json({ message: `Successfully recharged for ${days} days.` });
+
+    } catch (error) {
+        console.error("Recharge Error:", error);
+        res.status(500).json({ message: "Failed To Process Manual Recharge." });
+    }
+};
+
+exports.getRevenueAnalytics = async (req, res) => {
     try {
         const members = await Member.find();
 
-        let mrr = 0; // Monthly Recurring Revenue
+        let mrr = 0;
         let totalSetupFees = 0;
         let pendingDues = 0;
         let extraCashCollected = 0;
@@ -277,35 +236,32 @@ exports.getRevenueAnalytics = async (req , res) => {
             let planPrice = 0;
             let setupFee = 999;
 
-            // Match the exact plan strings from frontend HTML
-            if(m.planTier === 'Basic Pass') { planPrice = 1499; }
-            else if(m.planTier === 'Pro Fitness') { planPrice = 2499; }
-            else if(m.planTier === 'VIP Performance') { planPrice = 3999; setupFee = 0; }
+            if (m.planTier === 'Basic Pass') { planPrice = 1499; }
+            else if (m.planTier === 'Pro Fitness') { planPrice = 2499; }
+            else if (m.planTier === 'VIP Performance') { planPrice = 3999; setupFee = 0; }
 
             const expiry = new Date(m.subscriptionExpiryDate);
             const isPaid = expiry > today;
 
-            if(isPaid) {
+            if (isPaid) {
                 mrr += planPrice;
                 totalSetupFees += setupFee;
             } else {
                 pendingDues += planPrice;
             }
 
-            // Empty their digital cash drawer into our bucket
             extraCashCollected += (m.manualCashCollected || 0);
-
         });
 
         res.status(200).json({
-            activeMRR : mrr ,
-            setupFeesCollected : totalSetupFees ,
-            totalRevenue : mrr + totalSetupFees + extraCashCollected,
-            pendingDues : pendingDues
+            activeMRR: mrr,
+            setupFeesCollected: totalSetupFees,
+            totalRevenue: mrr + totalSetupFees + extraCashCollected,
+            pendingDues
         });
 
-    } catch(error) {
-        console.error('Revenue Error : ' , error);
-        res.status(500).json({ message : "Failed To Calculate Revenue. "});
+    } catch (error) {
+        console.error('Revenue Error:', error);
+        res.status(500).json({ message: "Failed To Calculate Revenue." });
     }
 };
