@@ -3,53 +3,45 @@ const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 exports.generateFitnessPlan = async (req, res) => {
     try {
-        const { goal, diet, days } = req.body;
-        console.log("1. Received Request:", { goal, diet, days });
+        const { message, history = [] } = req.body;
 
-        const systemPrompt = `You are an elite fitness coach specializing in Indian diets. 
-        You must output ONLY valid HTML. 
-        Use ONLY <h3>, <ul>, and <li> tags to structure the plan. 
-        Do not use markdown. Do not include any conversational filler. Start directly with the first <h3> tag.`;
+        if (!message) {
+            return res.status(400).json({ message: "Message is required." });
+        }
 
-        const userPrompt = `Create a fitness plan for: Goal: ${goal}, Diet: ${diet}, Routine: ${days}`;
+        const systemPrompt = `You are Apex AI, a knowledgeable personal fitness and Indian nutrition coach at Apex Fitness Studio.
 
-        console.log("2. Sending request to Mixtral...");
+Rules for credible, helpful coaching:
+1. Answer ONLY what the user actually asked. Do NOT dump a generic Goal/Diet/Routine template unless they asked for a full plan.
+2. For Indian diet questions, give concrete foods, realistic household portions (grams, katori, rotis, scoops), and accurate rough protein/calorie estimates (e.g., 100g paneer ~18g protein, 50g dry soya chunks ~26g protein, 100g cooked dal ~7g protein, 1 whole egg ~6g protein).
+3. For workout questions, give specific exercises, sets, rep ranges, and rest times.
+4. For pain or injury questions (like lower back or knee pain), advise stopping the painful movement and consulting a doctor or physiotherapist, then offer safe form cues or low-impact alternatives. Never diagnose medical conditions.
+5. Keep replies concise, practical, and scannable. Ask 1 short clarifying question at the end if their weight, goal, or experience level would help tailor the next answer.
+6. Output clean HTML ONLY using <p>, <h4>, <ul>, <li>, and <strong>. Never use markdown (no **, no ###) and never include <script> tags.`;
+
+        const recentHistory = history.slice(-6).map(msg => ({
+            role: msg.role === 'user' ? 'user' : 'assistant',
+            content: msg.content
+        }));
+
         const chatCompletion = await groq.chat.completions.create({
             messages: [
                 { role: 'system', content: systemPrompt },
-                { role: 'user', content: userPrompt }
+                ...recentHistory,
+                { role: 'user', content: message }
             ],
-            model: 'openai/gpt-oss-20b', 
-            temperature: 0.7,
-            max_tokens: 4000
+            model: 'llama-3.3-70b-versatile',
+            temperature: 0.5,
+            max_tokens: 1200
         });
 
-        console.log("3. Groq API Responded. Extracting text...");
-        
-        let rawText = chatCompletion.choices?.[0]?.message?.content;
-        console.log("4. Raw Text Exists?:", rawText ? "YES" : "NO");
+        const replyHtml = chatCompletion.choices?.[0]?.message?.content
+            || "<p>Sorry, I couldn't generate a response. Please try again.</p>";
 
-        if (!rawText) {
-            return res.status(200).json({ planHtml: "<span style='color:red;'>Error: AI returned an empty response.</span>" });
-        }
-
-        // 5. The Extraction Knife: Isolate the HTML payload
-        let cleanText = rawText;
-
-        // Find the first actual HTML heading and slice off all the reasoning junk before it
-        const startOfHtml = cleanText.indexOf('<h3>');
-        if(startOfHtml !== -1) {
-            cleanText = cleanText.substring(startOfHtml);
-        } else {
-            // If it ran out of tokens before even starting the HTML
-            cleanText = "<h3 style='color:red;'>AI over-thought the plan. Please click Generate again.</h3>";
-        }
-
-        console.log("5. Text cleaned. Sending to frontend.");
-        res.status(200).json({ planHtml: cleanText });
+        res.status(200).json({ replyHtml });
 
     } catch (error) {
-        console.error("6. CRITICAL AI ERROR:", error.message);
-        res.status(500).json({ message: "Failed to generate AI plan." });
+        console.error("CRITICAL AI ERROR:", error.message);
+        res.status(500).json({ message: "Failed to get AI response." });
     }
 };

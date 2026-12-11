@@ -265,3 +265,24 @@ exports.getRevenueAnalytics = async (req, res) => {
         res.status(500).json({ message: "Failed To Calculate Revenue." });
     }
 };
+
+exports.rechargeSelf = async (req, res) => {
+    try {
+        const { days, paymentId } = req.body;
+        const member = await Member.findById(req.user.id);
+        if (!member) return res.status(404).json({ message: "Member not found." });
+
+        const today = new Date();
+        const currentExpiry = new Date(member.subscriptionExpiryDate);
+        const baseDate = currentExpiry < today ? today : currentExpiry;
+        member.subscriptionExpiryDate = new Date(baseDate.setDate(baseDate.getDate() + Number(days)));
+        member.barcodeActive = true;
+        member.paymentId = paymentId;
+
+        await member.save();
+        res.status(200).json({ message: `Recharged for ${days} days.` });
+    } catch (error) {
+        console.error("Self Recharge Error:", error);
+        res.status(500).json({ message: "Failed to process recharge." });
+    }
+};

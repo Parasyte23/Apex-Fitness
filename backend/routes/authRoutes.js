@@ -3,13 +3,14 @@ const router = express.Router();
 
 // Import our controller logic
 const { 
-    registerMember , 
-    loginMember , 
+    registerMember, 
+    loginMember, 
     getCurrentMember,
     adminLogin,
-    getAllMembers , 
-    deleteMember , 
-    rechargeMember ,
+    getAllMembers, 
+    deleteMember, 
+    rechargeMember,
+    rechargeSelf,
     getRevenueAnalytics
 } = require('../controllers/authController');
 
@@ -44,6 +45,8 @@ router.delete('/members/:id' , deleteMember);
 
 // The Recharge Route
 router.put('/members/:id/recharge' , rechargeMember);
+
+router.put('/recharge-self', verifyToken, rechargeSelf);
 
 // The Analytics Route
 router.get('/analytics/revenue' , getRevenueAnalytics)

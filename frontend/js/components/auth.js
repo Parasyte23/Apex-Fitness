@@ -133,7 +133,7 @@ export async function checkPersistedSession() {
                 id: freshData._id,
                 name: freshData.name,
                 email: freshData.email,
-                plan: freshData.plan, 
+                plan: freshData.planTier || freshData.plan,
                 // NOTE: Add your real logic for daysRemaining based on your schema
                 daysRemaining: freshData.daysRemaining || 30, 
                 status: 'PAID',
@@ -245,138 +245,128 @@ export function handleLogout() {
 }
 
 
-// UPDATED: Razorpay Master Registration Flow
-export async function handleRegistration() {
-    // 1. Grab the values from the HTML inputs
+// Replace with your real UPI ID locally
+const GYM_UPI_ID = "9309138910@ptyes";
+const GYM_PAYEE_NAME = "Apex Fitness Studio";
+
+let pendingCheckout = null;
+
+function openUpiCheckoutModal(amount, subtitle) {
+    document.getElementById('payAmount').innerText = amount;
+    document.getElementById('pay-modal-subtitle').innerText = subtitle;
+    document.getElementById('upi-utr-input').value = '';
+
+    const upiUri = `upi://pay?pa=${encodeURIComponent(GYM_UPI_ID)}&pn=${encodeURIComponent(GYM_PAYEE_NAME)}&am=${amount}&cu=INR`;
+    document.getElementById('upi-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
+    document.getElementById('upi-deep-link').href = upiUri;
+
+    openModal('payModal');
+} 
+
+// #3: Registration -> Pay First, Save to DB ONLY after UTR confirmation
+export function handleRegistration() {
     const name = document.getElementById('reg-name').value.trim();
     const email = document.getElementById('reg-email').value.trim();
     const phone = document.getElementById('reg-phone').value.trim();
     const password = document.getElementById('reg-password').value.trim();
     const planTier = document.getElementById('reg-tier').value || chosenPlan;
 
-    // 2. Basic frontend validation
     if (!name || !email || !phone || !password) {
         showToast('Please fill out all required fields.', 'danger');
         return;
     }
 
+    let amount = 1499;
+    if (planTier === 'Pro Fitness') amount = 2499;
+    else if (planTier === 'VIP Performance') amount = 3999;
+
+    // Hold data in memory—do NOT save to MongoDB yet
+    pendingCheckout = {
+        type: 'register',
+        payload: { name, email, phone, password, planTier }
+    };
+
+    closeModal('registerModal');
+    openUpiCheckoutModal(amount, `Complete UPI payment for ${planTier} to activate your account`);
+}
+
+// #2: Logged-in Member Recharge -> Opens UPI Checkout directly
+export function openRechargeCheckout(days, amount) {
+    const token = localStorage.getItem('apex_token');
+
+    // Visitor (not logged in) -> Open Registration Panel
+    if (!token) {
+        showToast('Please register first to activate a gym pass.', 'info');
+        openModal('registerModal');
+        return;
+    }
+
+    // Logged-in member -> Open UPI Payment directly
+    pendingCheckout = { type: 'recharge', days, amount };
+    openUpiCheckoutModal(amount, `Recharge your digital barcode pass for +${days} Days`);
+}
+
+export async function confirmUpiPayment() {
+    const utr = document.getElementById('upi-utr-input').value.trim();
+    if (!/^\d{12}$/.test(utr)) {
+        showToast('Please enter a valid 12-digit UPI UTR / Reference number.', 'danger');
+        return;
+    }
+
+    if (!pendingCheckout) return;
+
     try {
-        // STEP A: Ask Backend for a Razorpay Order ID based on the plan price
-        // const orderRes = await fetch('https://apex-fitness-6g0g.onrender.com/api/payment/create-order', {
-        //     method: 'POST',
-        //     headers: { 'Content-Type': 'application/json' },
-        //     body: JSON.stringify({ planTier: planTier })
-        // });
-        // const orderData = await orderRes.json();
+        if (pendingCheckout.type === 'register') {
+            const res = await fetch('https://apex-fitness-6g0g.onrender.com/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...pendingCheckout.payload, paymentId: `UPI-${utr}` })
+            });
+            const data = await res.json();
 
-        // if (!orderRes.ok) {
-        //     showToast(`Payment Error: ${orderData.message}`, 'danger');
-        //     return;
-        // }
+            if (res.ok) {
+                closeModal('payModal');
+                showToast(`Payment verified! Account created (${data.memberId}). You can now log in.`, 'success');
+                ['reg-name', 'reg-email', 'reg-phone', 'reg-password'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+                pendingCheckout = null;
+            } else {
+                showToast(data.message || 'Registration failed.', 'danger');
+            }
+        } else if (pendingCheckout.type === 'recharge') {
+            const token = localStorage.getItem('apex_token');
+            const res = await fetch('https://apex-fitness-6g0g.onrender.com/api/auth/recharge-self', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ days: pendingCheckout.days, paymentId: `UPI-${utr}` })
+            });
+            const data = await res.json();
 
-        // // STEP B: Configure the Razorpay Popup Window
-        // const options = {
-        //     key: "rzp_test_TUtJoRLEgeMSHH", 
-        //     amount: orderData.amount,
-        //     currency: "INR",
-        //     name: "Apex Fitness Studio",
-        //     description: `${planTier} Subscription`,
-        //     order_id: orderData.order_id,
-        //     theme: { color: "#ff5e14" },
-        //     modal: {
-        //       ondismiss: function() {
-        //           showToast("Checkout cancelled.", "info");
-        //       }
-        //     },
-        //     handler: async function (response) {
-        //         // STEP C: THIS CODE ONLY RUNS IF THEY PAY SUCCESSFULLY!
-        //         const paymentId = response.razorpay_payment_id;
-
-        //         const newMemberData = {
-        //             name: name,
-        //             email: email,
-        //             phone: phone,
-        //             password: password,
-        //             planTier: planTier,
-        //             paymentId: paymentId // Sending the receipt to MongoDB
-        //         };
-
-        //         // Now we finally save them to the database
-        //         const registerRes = await fetch('https://apex-fitness-6g0g.onrender.com/api/auth/register', {
-        //             method: 'POST',
-        //             headers: { 'Content-Type': 'application/json' },
-        //             body: JSON.stringify(newMemberData)
-        //         });
-
-        //         const registerData = await registerRes.json();
-
-        //         if (registerRes.ok) {
-        //             closeModal('registerModal');
-        //             showToast('Payment & Registration Successful! You can now log in.', 'success');
-                    
-        //             // Clear the form fields
-        //             document.getElementById('reg-name').value = '';
-        //             document.getElementById('reg-email').value = '';
-        //             document.getElementById('reg-phone').value = '';
-        //             document.getElementById('reg-password').value = '';
-        //         } else {
-        //             showToast(`Payment succeeded, but registration failed: ${registerData.message}`, 'danger');
-        //         }
-        //     }
-        // };
-
-        // // Open the Razorpay window
-        // const rzp = new window.Razorpay(options);
-        // rzp.open();
-
-        // Commented Out Because My Razorpay Account Got deleted Which MEans My Test API Key Are Also Deleted So Can't Use Razorpay Gateway Method Any More 
-
-
-
-    // BYPASS: Skip Razorpay entirely and create the data payload
-          const newMemberData = {
-              name: name,
-              email: email,
-              phone: phone,
-              password: password,
-              planTier: planTier,
-              paymentId: "dev_bypass_account_closed" // Dummy ID so backend doesn't crash
-          };
-
-          // Send directly to backend
-          const registerRes = await fetch('https://apex-fitness-6g0g.onrender.com/api/auth/register', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(newMemberData)
-          });
-
-          const registerData = await registerRes.json();
-
-          if (registerRes.ok) {
-              showToast('Dev Registration Successful! You can now log in.', 'success');
-              
-              // 1. Close the modal (replace with your exact modal ID)
-              closeModal('registerModal');
-
-              // 2. Clear the form fields for the next time it opens
-              
-              document.getElementById('reg-name').value = '';
-              document.getElementById('reg-email').value = '';
-              document.getElementById('reg-phone').value = '';
-              document.getElementById('reg-password').value = '';
-          } else {
-              showToast(`Registration failed: ${registerData.message}`, 'danger');
-          }
-
+            if (res.ok) {
+                closeModal('payModal');
+                showToast(`Recharge successful! +${pendingCheckout.days} days added.`, 'success');
+                pendingCheckout = null;
+                checkPersistedSession(); // Refresh the 3D ID card immediately
+            } else {
+                showToast(data.message || 'Recharge failed.', 'danger');
+            }
+        }
     } catch (error) {
-        console.error("Network Error:", error);
-        showToast('Failed to connect to the backend.', 'danger');
+        console.error("UPI Confirmation Error:", error);
+        showToast('Network error while verifying payment.', 'danger');
     }
 }
 
+window.openRechargeCheckout = openRechargeCheckout;
+window.confirmUpiPayment = confirmUpiPayment;
 window.startCheckout = startCheckout;
-window.handleRegistration = handleRegistration;
 window.handleMemberLogin = handleMemberLogin;
 window.handleAdminLogin = handleAdminLogin;
+window.handleRegistration = handleRegistration;
 
 checkPersistedSession();

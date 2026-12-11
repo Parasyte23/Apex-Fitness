@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>APEX FITNESS – Premier Fitness Studio & Performance Center</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -35,20 +35,29 @@
             --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        html { scroll-behavior: smooth; }
+        html { 
+            scroll-behavior: smooth;
+            max-width: 100%;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%; /* Prevents weird font scaling in mobile desktop mode */
+          }
 
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-primary);
             color: var(--text-primary);
             line-height: 1.6;
+            max-width: 100%;
             overflow-x: hidden;
+            -webkit-text-size-adjust: 100%; /* Prevents weird font scaling in mobile desktop mode */
         }
+
+        
 
         a { text-decoration: none; color: inherit; }
         button { cursor: pointer; font-family: inherit; border: none; outline: none; background: none; color: inherit; }
         img { max-width: 100%; display: block; }
-        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        .container { max-width: 1280px; width: 100%; margin: 0 auto; padding: 0 clamp(16px, 3vw, 24px); }
 
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: var(--bg-primary); }
@@ -63,6 +72,7 @@
             backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border-color);
             padding: 0 24px;
+            overflow-x: clip;
         }
         .nav-inner {
             display: flex; align-items: center; justify-content: space-between;
@@ -398,6 +408,27 @@
             display: inline-flex; align-items: center; gap: 8px; backdrop-filter: blur(10px);
         }
 
+        #ai-chat-messages h3,
+        #ai-chat-messages h4 {
+            margin-top: 12px;
+            margin-bottom: 6px;
+            color: var(--accent-cyan);
+            font-size: 15px;
+        }
+
+        #ai-chat-messages p {
+            margin-bottom: 8px;
+        }
+
+        #ai-chat-messages ul {
+            padding-left: 18px;
+            margin-bottom: 10px;
+        }
+
+        #ai-chat-messages li {
+            margin-bottom: 4px;
+        }
+
         body.light-mode .btn-glass:hover {
             background: rgba(0, 0, 0, 0.42); border-color: #000;
         }
@@ -633,9 +664,17 @@
             }
         }
 
+        /* Hide the "Open UPI App" deep-link button on laptops/desktops */
+        @media (min-width: 769px) {
+            #upi-deep-link {
+                display: none !important;
+            }
+        }
+
     </style>
 </head>
 <body>
+    <div id="toast-container" class="toast-container" style="position: fixed; top: 20px; right: 20px; z-index: 999999; pointer-events: none;"></div>
     
     <!-- ========== HEADER (SCREENSHOT 1) ========== -->
     <header>
@@ -695,7 +734,6 @@
                     <div class="stat-card"><div class="num">24/7</div><div class="label">Smart Gate Access</div></div>
                 </div>
             </div>
-            <div id="toast-container" class="toast-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999;"></div>
         </section>
 
         <!-- ========== BARCODE RECHARGE SYSTEM (SCREENSHOT 2) ========== -->
@@ -713,7 +751,10 @@
                         <div class="plan-name">1 Month Recharge</div>
                         <div class="price">₹1,499 <small>/ 30 Days</small></div>
                         <div class="desc">Unlocks turnstile barcode gate access for 30 consecutive days.</div>
-                        <button class="btn-glass" style="width:100%; justify-content:center;" onclick="openPayModal('APEX-IN-8801', 1499)"><i class="fa-solid fa-bolt"></i> Recharge ₹1,499 Now</button>
+                        <!-- 1 Month -->
+                        <button class="btn-glass" style="width:100%; justify-content:center;" onclick="openRechargeCheckout(30, 1499)">
+                            <i class="fa-solid fa-bolt"></i> Recharge ₹1,499 Now
+                        </button>
                     </div>
 
                     <div class="recharge-card best">
@@ -721,7 +762,9 @@
                         <div class="plan-name">3 Months Recharge</div>
                         <div class="price">₹3,999 <small>/ 90 Days</small></div>
                         <div class="desc">Unlocks turnstile barcode gate access for 90 days (Save ₹500!).</div>
-                        <button class="btn-primary-orange" style="width:100%; justify-content:center;" onclick="openPayModal('APEX-IN-8801', 3999)"><i class="fa-solid fa-bolt"></i> Recharge ₹3,999 Now</button>
+                        <button class="btn-primary-orange" style="width:100%; justify-content:center;" onclick="openRechargeCheckout(90, 3999)">
+                            <i class="fa-solid fa-bolt"></i> Recharge ₹3,999 Now
+                        </button>
                     </div>
 
                     <div class="recharge-card">
@@ -729,7 +772,9 @@
                         <div class="plan-name">6 Months Recharge</div>
                         <div class="price">₹6,999 <small>/ 180 Days</small></div>
                         <div class="desc">Unlocks 180 days unlimited 24/7 gate access + free locker.</div>
-                        <button class="btn-cyan" style="width:100%; justify-content:center;" onclick="openPayModal('APEX-IN-8801', 6999)"><i class="fa-solid fa-bolt"></i> Recharge ₹6,999 Now</button>
+                        <button class="btn-cyan" style="width:100%; justify-content:center;" onclick="openRechargeCheckout(180, 6999)">
+                            <i class="fa-solid fa-bolt"></i> Recharge ₹6,999 Now
+                        </button>
                     </div>
                 </div>
             </div>
@@ -739,53 +784,37 @@
         <section id="ollama">
             <div class="container">
                 <div class="section-header">
-                    <div class="section-tag-cyan"><i class="fa-solid fa-robot"></i> OLLAMA AI POWERED ENGINE</div>
-                    <h2 class="section-title">Free Ollama <span class="cyan">AI Fitness &amp; Diet Coach</span></h2>
-                    <p class="section-sub">Integrate local Ollama models (llama3, mistral, gemma, phi3) for 100% free, private workout plans &amp; Indian macro diet recommendations.</p>
+                    <div class="section-tag-cyan"><i class="fa-solid fa-brain"></i> APEX AI COACH</div>
+                    <h2 class="section-title">Personal <span class="cyan">AI Fitness &amp; Diet Coach</span></h2>
+                    <p class="section-sub">Chat directly with Apex AI for custom workout splits, Indian diet macros, and form tips.</p>
                 </div>
 
-                <div class="ai-panel-box">
-                    <div class="ai-panel-header">
-                        <div class="ai-title-group">
-                            <div class="ai-bot-avatar"><i class="fa-solid fa-robot"></i></div>
-                            <div>
-                                <h3 style="font-size:20px; font-weight:800;">Apex AI Coach Generator</h3>
-                                <div class="status-pill"><span class="yellow-dot"></span> AI Hybrid Engine Ready (Ollama Fallback Active)</div>
-                            </div>
-                        </div>
-                        <button class="btn-glass" style="padding:8px 18px; font-size:13px;" onclick="openModal('ollamaSettingsModal')"><i class="fa-solid fa-gear"></i> Ollama Settings</button>
-                    </div>
-
-                    <div class="ai-form-row">
-                        <div class="form-group">
-                            <label>Fitness Goal</label>
-                            <select class="form-control" id="aiGoal">
-                                <option>Fat Loss &amp; Lean Muscle</option>
-                                <option>Strength Building</option>
-                                <option>Endurance &amp; Stamina</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Dietary Preference</label>
-                            <select class="form-control" id="aiDiet">
-                                <option>Indian Vegetarian (High Protein Paneer &amp; Dal)</option>
-                                <option>Non-Vegetarian (Lean Meats &amp; Eggs)</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Target Days Per Week</label>
-                            <select class="form-control" id="aiDays">
-                                <option>4 Days Push/Pull/Legs</option>
-                                <option>3 Days Full Body</option>
-                                <option>5 Days Split</option>
-                            </select>
+                <!-- We will replace the inside of .ai-panel-box with the live Chat UI in Batch 2 -->
+                <div class="ai-panel-box" style="padding: 20px;">
+                    <!-- Chat Messages Window -->
+                    <div id="ai-chat-messages" style="height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px; background: var(--bg-primary); border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 14px;">
+                        <div style="align-self: flex-start; max-width: 85%; background: var(--bg-secondary); border: 1px solid var(--border-color); padding: 12px 16px; border-radius: 12px; font-size: 14px;">
+                            <strong style="color: var(--accent-cyan);">Apex AI:</strong> Hey! Ask me anything about workouts, Indian high-protein diets, fat loss, or form tips.
                         </div>
                     </div>
 
-                    <button class="btn-cyan" style="width:100%; justify-content:center; font-size:15px;" onclick="generateAiPlan()"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Custom AI Workout &amp; Diet Plan</button>
-                    <div id="aiResultBox" style="display:none; margin-top:20px; padding:20px; background:var(--bg-primary); border-radius:10px; border-left:4px solid var(--accent-cyan); font-size:14px; color:var(--text-secondary);">
-                        <div id="ai-output-text-content"></div>
+                    <!-- Quick Prompt Chips -->
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                        <button class="demo-chip" onclick="sendQuickPrompt('Give me a 4-day Push/Pull/Legs split')">4-Day PPL Split</button>
+                        <button class="demo-chip" onclick="sendQuickPrompt('High protein Indian veg diet under 2000 kcal')">Veg High-Protein Diet</button>
+                        <button class="demo-chip" onclick="sendQuickPrompt('How do I fix lower back pain during deadlifts?')">Deadlift Form Tip</button>
                     </div>
+
+                    <!-- Chat Input Bar -->
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="ai-chat-input" class="form-control" placeholder="Ask Apex AI Coach anything..." onkeypress="if(event.key==='Enter') sendAiMessage()">
+                        <button class="btn-cyan" style="padding: 12px 22px; white-space: nowrap;" onclick="sendAiMessage()">
+                            <i class="fa-solid fa-paper-plane"></i> Send
+                        </button>
+                    </div>
+                    <p style="font-size: 11px; color: var(--text-secondary); margin-top: 8px; text-align: center;">
+                        Apex AI provides general fitness &amp; nutrition guidance—consult a certified trainer or doctor for injuries or medical conditions.
+                    </p>
                 </div>
             </div>
         </section>
@@ -1099,8 +1128,9 @@
     </footer>
 
     <!-- ========== FLOATING OLLAMA AI BOT ICON FROM SCREENSHOT ========== -->
+    <!-- Floating Button (Bottom Right) -->
     <div class="floating-ai-btn" onclick="document.getElementById('ollama').scrollIntoView({behavior:'smooth'})" title="Apex AI Fitness Coach">
-        <i class="fa-solid fa-robot"></i>
+        <i class="fa-solid fa-brain"></i>
         <span class="online-dot"></span>
     </div>
 
@@ -1161,16 +1191,36 @@
         </div>
     </div>
 
-    <!-- MODAL 4: PAY DUES & RECHARGE -->
+    <!-- MODAL 4: CUSTOM UPI / QR CHECKOUT -->
     <div class="modal-overlay" id="payModal">
-        <div class="modal-box">
+        <div class="modal-box" style="text-align: center;">
             <span class="modal-close" onclick="closeModal('payModal')">&times;</span>
-            <h3 style="font-size:22px; margin-bottom:6px;">Pay Dues &amp; Recharge Barcode (₹)</h3>
-            <p style="color:var(--text-secondary); font-size:13px; margin-bottom:20px;">Supports UPI, GPay, PhonePe &amp; NetBanking</p>
-            <div style="font-size:14px; margin-bottom:12px;">Account ID: <strong id="payMemberId">APEX-IN-8801</strong></div>
-            <div style="font-size:24px; font-weight:900; color:var(--accent-orange); margin-bottom:20px;">Total: ₹<span id="payAmount">1499</span></div>
-            <div class="form-group"><label>UPI ID or Cardholder Name</label><input type="text" class="form-control" value="rahul@upi"></div>
-            <button class="btn-primary-orange" style="width:100%; justify-content:center; margin-top:10px;" onclick="closeModal('payModal'); alert('Payment Successful! Barcode Recharge Activated for Gate Access.');">Submit Payment &amp; Re-Activate Barcode</button>
+            <h3 style="font-size:22px; margin-bottom:4px;">UPI / QR Payment Checkout</h3>
+            <p id="pay-modal-subtitle" style="color:var(--text-secondary); font-size:13px; margin-bottom:14px;">Scan with GPay, PhonePe, or Paytm</p>
+
+            <div style="font-size:26px; font-weight:900; color:var(--accent-orange); margin-bottom:14px;">
+                Total: ₹<span id="payAmount">1499</span>
+            </div>
+
+            <!-- Dynamic QR Code -->
+            <div style="background:#FFF; padding:12px; border-radius:12px; display:inline-block; margin-bottom:12px;">
+                <img id="upi-qr-img" src="" alt="UPI Payment QR" style="width:180px; height:180px; margin:0 auto;">
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <a id="upi-deep-link" href="#" class="btn-glass" style="padding:8px 18px; font-size:13px;">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Open UPI App (Mobile)
+                </a>
+            </div>
+
+            <div class="form-group" style="text-align:left;">
+                <label>Enter 12-Digit UTR / Transaction Ref ID *</label>
+                <input type="text" id="upi-utr-input" class="form-control" placeholder="e.g. 412345678901" maxlength="12">
+            </div>
+
+            <button class="btn-primary-orange" style="width:100%; justify-content:center; margin-top:12px;" onclick="confirmUpiPayment()">
+                <i class="fa-solid fa-check-double"></i> Verify Payment &amp; Complete
+            </button>
         </div>
     </div>
 
